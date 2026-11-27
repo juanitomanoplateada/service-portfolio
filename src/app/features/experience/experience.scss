@@ -8,14 +8,24 @@
     height: 100vh;
     width: 100%;
     padding-top: calc(var(--header-height) + 2rem);
-    padding-bottom: var(--footer-height);
     box-sizing: border-box;
     position: relative;
     overflow: hidden;
     background-color: var(--deep-navy);
     background-image:
-        repeating-linear-gradient(90deg, transparent 0, transparent 40px, rgba(255, 255, 255, 0.02) 40px, rgba(255, 255, 255, 0.02) 41px),
-        repeating-linear-gradient(0deg, transparent 0, transparent 40px, rgba(255, 255, 255, 0.02) 40px, rgba(255, 255, 255, 0.02) 41px);
+        radial-gradient(ellipse 70% 45% at 50% -5%, rgba(124, 185, 232, 0.16), transparent 70%),
+        radial-gradient(ellipse at 50% 50%, transparent 42%, rgba(0, 4, 12, 0.82) 115%),
+        /* Remaches cada 120px, como las planchas del hueco */
+        radial-gradient(ellipse 3px 3px at 20px 20px, rgba(190, 210, 230, 0.4) 0 45%, rgba(0, 0, 0, 0.55) 50%, transparent 58%),
+        repeating-linear-gradient(90deg, transparent 0 119px, rgba(255, 255, 255, 0.05) 119px 120px),
+        repeating-linear-gradient(0deg, transparent 0 119px, rgba(255, 255, 255, 0.05) 119px 120px),
+        var(--tex-metal),
+        linear-gradient(180deg, #06305C, #001226);
+    background-size:
+        100% 100%, 100% 100%,
+        120px 120px, 120px 100%, 100% 120px,
+        512px 256px, 100% 100%;
+    background-blend-mode: normal, normal, normal, normal, normal, soft-light, normal;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -35,18 +45,50 @@
         position: absolute;
         top: 0;
         height: 100%;
-        width: 4px;
-        background: linear-gradient(90deg, #333, #666, #333);
-        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.5);
+        width: 6px;
+        /* Cable trenzado: hilos finos sobre el degradado del acero */
+        background:
+            repeating-linear-gradient(118deg,
+                rgba(255, 255, 255, 0.16) 0 1px,
+                transparent 1px 4px),
+            linear-gradient(90deg, #1C1C1C, #7C8186 45%, #ACB3B8 55%, #1C1C1C);
+        box-shadow: 2px 0 6px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Luz de piso que baja por el hueco.
+       Solo transform y opacity: se anima en el compositor, sin layout ni
+       repintado. La banda de luz ya es un degradado suave, no hace falta blur. */
+    .shaft-light {
+        position: absolute;
+        top: 0;
+        left: -40px;
+        right: -40px;
+        height: 100%;
+        background: linear-gradient(180deg,
+                transparent 0%,
+                transparent 38%,
+                rgba(124, 185, 232, 0.14) 47%,
+                rgba(212, 175, 55, 0.1) 53%,
+                transparent 62%,
+                transparent 100%);
+        animation: shaft-sweep 14s ease-in-out infinite;
     }
 
     .cable:first-child {
         left: 0;
     }
 
-    .cable:last-child {
+    /* El segundo cable: :last-child ya no sirve, ahora hay un hermano más */
+    .cable:nth-child(2) {
         right: 0;
     }
+}
+
+@keyframes shaft-sweep {
+    0% { transform: translateY(-62%); opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateY(62%); opacity: 0; }
 }
 
 .content-wrapper {
@@ -67,15 +109,36 @@
 
 .section-title {
     font-family: var(--font-header);
-    font-size: 3.5rem;
-    color: var(--prophet-gold);
-    text-transform: uppercase;
-    text-shadow: 2px 2px 0px #000;
+    font-size: var(--fs-display);
+    text-align: center;
+    text-wrap: balance;
     margin-bottom: 3rem;
-    text-decoration: underline;
-    text-decoration-color: var(--patriot-red);
-    text-underline-offset: 8px;
+    padding-bottom: 0.5rem;
     letter-spacing: 2px;
+    background: linear-gradient(180deg,
+            var(--gold-light) 0%,
+            var(--prophet-gold) 44%,
+            var(--gold-deep) 70%,
+            var(--prophet-gold) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+    animation: title-in 800ms var(--ease-out-expo) both;
+
+    &::after {
+        content: "";
+        display: block;
+        width: min(340px, 70%);
+        height: 3px;
+        margin: 0.6rem auto 0;
+        background: linear-gradient(90deg, transparent, var(--patriot-red), transparent);
+    }
+}
+
+@keyframes title-in {
+    from { opacity: 0; transform: translateY(-18px); }
+    to { opacity: 1; transform: none; }
 }
 
 .timeline-container {
@@ -93,13 +156,22 @@
     left: 50%;
     top: 5%;
     bottom: 5%;
-    width: 6px;
-    background: var(--prophet-gold);
+    width: 7px;
     transform: translateX(-50%);
-    border-radius: 3px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
-    background-image: linear-gradient(0deg, var(--prophet-gold) 50%, #8a6e12 50%);
-    background-size: 100% 20px;
+    transform-origin: top center;
+    border-radius: 4px;
+    /* Barra de laton torneada, con tramos y brillo longitudinal */
+    background-image:
+        linear-gradient(0deg, rgba(0, 0, 0, 0.45) 0 2px, transparent 2px 22px),
+        linear-gradient(90deg, var(--gold-deep), var(--gold-light) 42%, var(--prophet-gold) 58%, var(--gold-deep));
+    background-size: 100% 22px, 100% 100%;
+    box-shadow: 0 0 14px rgba(212, 175, 55, 0.35), 0 0 6px rgba(0, 0, 0, 0.6);
+    animation: rail-draw 1100ms var(--ease-out-expo) 160ms backwards;
+}
+
+@keyframes rail-draw {
+    from { transform: translateX(-50%) scaleY(0); opacity: 0; }
+    to { transform: translateX(-50%) scaleY(1); opacity: 1; }
 }
 
 .experience-item {
@@ -110,20 +182,16 @@
     position: relative;
 
     &.left .experience-card {
+        --shift: -60px;
         margin-right: 50%;
-        transform: translateX(-60px);
-        text-align: right;
-        align-items: flex-end;
     }
 
     &.right {
         flex-direction: row-reverse;
 
         .experience-card {
+            --shift: 60px;
             margin-left: 50%;
-            transform: translateX(60px);
-            text-align: left;
-            align-items: flex-start;
         }
     }
 }
@@ -132,98 +200,251 @@
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    width: 50px;
-    height: 50px;
-    background: var(--deep-navy);
+    width: 54px;
+    height: 54px;
+    background:
+        radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.25), transparent 55%),
+        radial-gradient(circle at center, #0A2D55 40%, #001226 100%);
     border: 4px solid var(--prophet-gold);
     border-radius: 50%;
     display: flex;
     justify-content: center;
     align-items: center;
     z-index: 5;
-    box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+    box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.8),
+        0 0 18px rgba(212, 175, 55, 0.45);
+    animation: node-pop 620ms var(--ease-spring) both;
 
     .floor-indicator {
         font-family: var(--font-header);
-        color: var(--prophet-gold);
+        color: var(--gold-light);
         font-size: 1.5rem;
         font-weight: bold;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
     }
 }
 
+/* El nudo conserva su centrado horizontal durante el rebote */
+@keyframes node-pop {
+    from { transform: translateX(-50%) scale(0.2); opacity: 0; }
+    to { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
 .experience-card {
-    background: rgba(20, 20, 20, 0.9);
+    background-color: rgba(18, 20, 23, 0.92);
+    background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 40%),
+        var(--tex-metal);
+    background-size: 100% 100%, 512px 256px;
+    background-blend-mode: normal, soft-light;
     border: 2px solid var(--prophet-gold);
-    padding: 1.5rem;
-    width: 400px;
-    max-width: 40%;
+    padding: 1.5rem 1.6rem;
+    width: 460px;
+    max-width: 42%;
     position: relative;
     display: flex;
     flex-direction: column;
-    box-shadow: 10px 10px 30px rgba(0, 0, 0, 0.5);
-    transition: transform 0.3s ease;
+    gap: 0.85rem;
+    text-align: left;
+    transform: translateX(var(--shift, 0px));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -16px 32px rgba(0, 0, 0, 0.5),
+        12px 12px 32px rgba(0, 0, 0, 0.6);
+    transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease, border-color 0.35s ease;
 
+    /* Antes: scale(1.05) !important, que borraba el desplazamiento lateral y
+       hacía saltar la tarjeta 60 px. Ahora conserva su lado y solo se eleva. */
     &:hover {
-        transform: scale(1.05) !important;
-        background: rgba(30, 30, 30, 0.95);
+        transform: translateX(var(--shift, 0px)) translateY(-4px);
+        border-color: var(--gold-light);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.2),
+            0 0 26px rgba(212, 175, 55, 0.3),
+            14px 16px 38px rgba(0, 0, 0, 0.7);
         z-index: 10;
     }
 }
 
 .card-header {
     border-bottom: 1px solid rgba(212, 175, 55, 0.3);
-    padding-bottom: 0.5rem;
-    margin-bottom: 0.5rem;
-    width: 100%;
+    padding-bottom: 0.7rem;
 }
 
-.year {
-    font-family: var(--font-sub);
-    color: var(--columbia-blue);
-    font-weight: bold;
-    font-size: 1.1rem;
+.period {
     display: block;
+    font-family: var(--font-sub);
+    font-weight: 700;
+    font-size: var(--fs-small);
+    letter-spacing: 0.5px;
+    color: var(--columbia-blue);
 }
 
 .role {
+    margin: 0.25rem 0 0.15rem;
     font-family: var(--font-header);
+    font-size: var(--fs-h3);
+    line-height: 1.2;
     color: var(--vintage-cream);
-    font-size: 1.5rem;
-    margin: 0.2rem 0 0;
 }
 
 .company {
+    margin: 0;
     font-family: var(--font-sub);
+    font-size: var(--fs-body);
+    font-weight: 700;
+    letter-spacing: 0.5px;
     color: var(--prophet-gold);
-    font-size: 1.1rem;
-    margin: 0 0 0.5rem;
-    text-transform: uppercase;
 }
 
-.description {
+.meta {
+    margin: 0.2rem 0 0;
     font-family: var(--font-main);
-    color: #ccc;
-    font-size: 1rem;
-    line-height: 1.4;
+    font-style: italic;
+    font-size: var(--fs-small);
+    color: rgba(253, 245, 230, 0.6);
+}
+
+.summary {
     margin: 0;
+    font-family: var(--font-main);
+    font-size: var(--fs-body);
+    line-height: 1.55;
+    color: #D8D8D8;
+}
+
+/* Stack: placas pequeñas de latón */
+.stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+
+    li {
+        padding: 0.15rem 0.5rem;
+        font-family: var(--font-mono);
+        font-size: var(--fs-xs);
+        font-weight: bold;
+        color: var(--gold-light);
+        background: rgba(212, 175, 55, 0.1);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 2px;
+    }
+}
+
+/* Detalle desplegable: los logros completos, sin alargar la línea de tiempo */
+.detail {
+    border-top: 1px solid rgba(212, 175, 55, 0.2);
+    padding-top: 0.6rem;
+
+    summary {
+        cursor: pointer;
+        list-style: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-family: var(--font-sub);
+        font-weight: 700;
+        font-size: var(--fs-label);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--prophet-gold);
+        transition: color 0.2s ease;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::before {
+            content: '▸';
+            display: inline-block;
+            transition: transform 0.25s var(--ease-out-expo);
+        }
+
+        &:hover,
+        &:focus-visible {
+            color: var(--gold-light);
+        }
+    }
+
+    .when-open {
+        display: none;
+    }
+
+    &[open] {
+        summary::before { transform: rotate(90deg); }
+        .when-open { display: inline; }
+        .when-closed { display: none; }
+    }
+}
+
+.context,
+.result {
+    margin: 0.75rem 0 0;
+    font-family: var(--font-main);
+    font-size: var(--fs-body);
+    line-height: 1.55;
+    color: #CFCFCF;
+
+    strong {
+        color: var(--gold-light);
+        font-weight: 700;
+    }
+}
+
+.highlights {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+
+    li {
+        position: relative;
+        padding-left: 1.1rem;
+        font-family: var(--font-main);
+        font-size: var(--fs-body);
+        line-height: 1.55;
+        color: #D8D8D8;
+
+        &::before {
+            content: '▹';
+            position: absolute;
+            left: 0;
+            color: var(--prophet-gold);
+        }
+
+        strong {
+            font-family: var(--font-sub);
+            font-weight: 700;
+            color: var(--vintage-cream);
+        }
+    }
 }
 
 .screw {
     position: absolute;
-    width: 8px;
-    height: 8px;
-    background: #555;
+    width: 10px;
+    height: 10px;
+    background: radial-gradient(circle at 34% 30%, #B9C1C6, #4A5055 60%, #23272A);
     border-radius: 50%;
-    box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.8);
+    box-shadow:
+        inset 0 -1px 2px rgba(0, 0, 0, 0.85),
+        0 1px 2px rgba(0, 0, 0, 0.7);
 
     &::after {
         content: '';
         position: absolute;
         top: 50%;
         left: 50%;
-        width: 100%;
-        height: 1px;
-        background: #222;
+        width: 72%;
+        height: 1.5px;
+        background: #15181A;
+        border-radius: 1px;
         transform: translate(-50%, -50%) rotate(45deg);
     }
 }
@@ -266,8 +487,7 @@
     }
 
     .section-title {
-        font-size: 2.5rem;
-        margin-bottom: 3rem;
+        margin-bottom: 2.5rem;
         text-align: center;
         width: 100%;
     }
@@ -297,8 +517,6 @@
         &.right .experience-card {
             margin: 0;
             transform: none !important;
-            text-align: left;
-            align-items: flex-start;
             width: 100%;
             max-width: 100%;
         }

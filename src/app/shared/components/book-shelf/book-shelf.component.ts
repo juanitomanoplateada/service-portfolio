@@ -1,6 +1,7 @@
-import { Component, Input, OnInit, Renderer2, inject, HostListener } from '@angular/core';
+import { Component, Input, OnInit, Renderer2, inject, HostListener, signal } from '@angular/core';
 import { CommonModule, DOCUMENT } from '@angular/common';
-import { ProjectBook } from '../../models/project-book.model';
+import { GalleryImage, ProjectBook } from '../../models/project-book.model';
+import { ProjectGalleryService } from '../../services/project-gallery.service';
 
 @Component({
     selector: 'app-book-shelf',
@@ -14,13 +15,22 @@ export class BookShelfComponent implements OnInit {
 
     shelves: ProjectBook[][] = [];
     selectedBook: ProjectBook | null = null;
-    selectedImage: string | null = null;
+    /** Posición de la captura ampliada dentro de la galería del libro abierto. */
+    selectedIndex: number | null = null;
 
     private renderer = inject(Renderer2);
     private document = inject(DOCUMENT);
+    private galleryService = inject(ProjectGalleryService);
+
+    /**
+     * Galerías leídas de los README, por id de libro. Es una señal porque la
+     * app no usa zone.js: así la plantilla se actualiza cuando llegan.
+     */
+    private liveGalleries = signal<Record<string, GalleryImage[]>>({});
 
     ngOnInit() {
         this.organizeShelves();
+        this.loadGalleries();
     }
 
     organizeShelves() {
@@ -31,6 +41,21 @@ export class BookShelfComponent implements OnInit {
         }
     }
 
+    /** Pide los README al entrar en la sección, antes de que se abra ningún libro. */
+    private loadGalleries() {
+        for (const book of this.books) {
+            if (!book.source) continue;
+            this.galleryService.load(book.source).then((images) => {
+                if (images) this.liveGalleries.update((all) => ({ ...all, [book.id]: images }));
+            });
+        }
+    }
+
+    /** La galería del README si ya llegó; si no, la de respaldo. */
+    galleryOf(book: ProjectBook): GalleryImage[] {
+        return this.liveGalleries()[book.id] ?? book.galleryImages;
+    }
+
     selectBook(book: ProjectBook) {
         this.selectedBook = book;
         this.renderer.addClass(this.document.body, 'header-hidden');
@@ -38,43 +63,40 @@ export class BookShelfComponent implements OnInit {
 
     closeInspection() {
         this.selectedBook = null;
+        this.selectedIndex = null;
         this.renderer.removeClass(this.document.body, 'header-hidden');
     }
 
-    viewImage(imageUrl: string) {
-        this.selectedImage = imageUrl;
+    get selectedImage(): GalleryImage | null {
+        if (!this.selectedBook || this.selectedIndex === null) return null;
+        return this.galleryOf(this.selectedBook)[this.selectedIndex] ?? null;
+    }
+
+    viewImage(index: number) {
+        this.selectedIndex = index;
     }
 
     closeImageView() {
-        this.selectedImage = null;
+        this.selectedIndex = null;
     }
 
     get hasPreviousImage(): boolean {
-        if (!this.selectedBook || !this.selectedBook.galleryImages || !this.selectedImage) return false;
-        const index = this.selectedBook.galleryImages.indexOf(this.selectedImage);
-        return index > 0;
+        return this.selectedIndex !== null && this.selectedIndex > 0;
     }
 
     get hasNextImage(): boolean {
-        if (!this.selectedBook || !this.selectedBook.galleryImages || !this.selectedImage) return false;
-        const index = this.selectedBook.galleryImages.indexOf(this.selectedImage);
-        return index !== -1 && index < this.selectedBook.galleryImages.length - 1;
+        if (!this.selectedBook || this.selectedIndex === null) return false;
+        return this.selectedIndex < this.galleryOf(this.selectedBook).length - 1;
     }
 
     previousImage(event?: Event) {
-        if (event) event.stopPropagation();
-        if (this.hasPreviousImage) {
-            const index = this.selectedBook!.galleryImages!.indexOf(this.selectedImage!);
-            this.selectedImage = this.selectedBook!.galleryImages![index - 1];
-        }
+        event?.stopPropagation();
+        if (this.hasPreviousImage) this.selectedIndex = this.selectedIndex! - 1;
     }
 
     nextImage(event?: Event) {
-        if (event) event.stopPropagation();
-        if (this.hasNextImage) {
-            const index = this.selectedBook!.galleryImages!.indexOf(this.selectedImage!);
-            this.selectedImage = this.selectedBook!.galleryImages![index + 1];
-        }
+        event?.stopPropagation();
+        if (this.hasNextImage) this.selectedIndex = this.selectedIndex! + 1;
     }
 
     @HostListener('window:keydown', ['$event'])

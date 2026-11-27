@@ -1,42 +1,110 @@
+/* ===== INICIO — gabinete de Columbia ===================================== */
+
 .about-section {
     height: 100vh;
     overflow-y: auto;
     width: 100%;
     display: flex;
     justify-content: center;
-    /* Centrado real: reservar header arriba y footer fijo abajo */
+    /* Centrado real: reservar el header fijo arriba */
     padding-top: var(--header-height);
-    padding-bottom: var(--footer-height);
     box-sizing: border-box;
     background-color: var(--vintage-cream);
-    background-image: radial-gradient(var(--brass) 1px, transparent 1px);
-    background-size: 20px 20px;
+    background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.85), transparent 60%),
+        radial-gradient(ellipse at center, transparent 40%, rgba(90, 60, 25, 0.28) 100%),
+        var(--tex-damask),
+        var(--tex-paper);
+    background-size: 100% 100%, 100% 100%, 160px 160px, 420px 420px;
+    background-blend-mode: normal, normal, normal, multiply;
 }
 
-.panel-container {
-    display: flex;
-    align-items: center;
+.panel-stage {
     /* margin:auto centra y, si no cabe, deja todo alcanzable con scroll */
     margin: auto 0;
-    gap: 4rem;
-    max-width: 1200px;
     width: 90%;
-    background: #FFF;
+    max-width: 1200px;
+    display: flex;
+    justify-content: center;
+}
+
+/* ----- Panel de papel ---------------------------------------------------- */
+.panel-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4rem;
+    width: 100%;
     padding: 3rem;
-    border: 4px double var(--deep-navy);
-    box-shadow: 10px 10px 0 var(--prophet-gold);
+    background-color: #FFFDF7;
+    background-image:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(236, 222, 196, 0.55)),
+        var(--tex-paper),
+        var(--tex-linen);
+    background-size: 100% 100%, 420px 420px, 256px 256px;
+    background-blend-mode: normal, multiply, multiply;
+    border: 1px solid var(--gold-deep);
+    outline: 6px solid var(--deep-navy);
+    outline-offset: -14px;
+    box-shadow:
+        inset 0 0 90px rgba(120, 90, 40, 0.22),
+        12px 12px 0 var(--prophet-gold),
+        var(--shadow-lg);
     transform: rotate(-1deg);
 }
 
+/* Esquinas ornamentadas del panel */
+.panel-corner {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    background: var(--orn-corner) no-repeat center / contain;
+    opacity: 0.95;
+    pointer-events: none;
+
+    &.tl { top: 9px; left: 9px; }
+    &.tr { top: 9px; right: 9px; transform: scaleX(-1); }
+    &.bl { bottom: 9px; left: 9px; transform: scaleY(-1); }
+    &.br { bottom: 9px; right: 9px; transform: scale(-1); }
+}
+
+/* ----- Marco del retrato ------------------------------------------------- */
 .image-frame {
     flex: 0 0 300px;
     height: 400px;
-    border: 10px solid var(--deep-navy);
     position: relative;
     background: var(--patriot-red);
     overflow: hidden;
+    /* Moldura dorada con bisel, en lugar del borde plano */
+    border: 10px solid transparent;
+    border-image: linear-gradient(145deg,
+            var(--gold-light) 0%,
+            var(--prophet-gold) 22%,
+            var(--gold-deep) 48%,
+            var(--prophet-gold) 74%,
+            var(--gold-light) 100%) 1;
+    box-shadow:
+        0 0 0 3px var(--deep-navy),
+        inset 0 0 34px rgba(0, 0, 0, 0.6),
+        var(--shadow-md);
 }
 
+/* Reflejo del cristal: capa por encima del retrato, sin tocarlo */
+.frame-decor {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background:
+        linear-gradient(118deg,
+            rgba(255, 255, 255, 0.26) 0%,
+            rgba(255, 255, 255, 0.1) 22%,
+            transparent 44%,
+            transparent 100%),
+        radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0.45), transparent 62%);
+}
+
+/* La distorsión de Ramirez se queda exactamente como estaba. */
 .profile-img {
     width: 100%;
     height: 100%;
@@ -49,39 +117,47 @@
     filter: grayscale(20%) sepia(50%) saturate(150%) contrast(100%);
 }
 
+/* ----- Texto ------------------------------------------------------------- */
 .text-content {
     flex: 1;
+    min-width: 0;
 }
 
 .section-title {
     font-family: var(--font-header);
-    font-size: 3rem;
+    font-size: var(--fs-display);
     color: var(--patriot-red);
     margin-bottom: 0.5rem;
     border-bottom: 4px solid var(--deep-navy);
+    text-shadow: 2px 2px 0 rgba(212, 175, 55, 0.35);
 }
 
 .role-title {
     font-family: var(--font-sub);
-    font-size: 1.5rem;
+    font-size: var(--fs-h3);
     color: var(--deep-navy);
-    margin-bottom: 1.5rem;
+    margin-bottom: 0.5rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 2px;
 }
 
+.bio-rule {
+    margin: 0 0 1.25rem;
+    width: 260px;
+}
+
 .bio-text {
     font-family: var(--font-main);
-    font-size: 1.5rem;
+    font-size: var(--fs-lead);
     line-height: 1.6;
-    color: var(--deep-navy);
+    color: var(--sepia-ink);
     margin-bottom: 2rem;
 }
 
 .signature {
     font-family: 'Mrs Saint Delafield', cursive;
-    font-size: 4rem;
+    font-size: clamp(2.5rem, 1.5rem + 2.6vw, 4rem);
     color: var(--deep-navy);
     text-align: right;
     transform: rotate(-5deg);
@@ -89,6 +165,46 @@
     text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.1);
 }
 
+/* ----- Entrada escalonada del contenido ---------------------------------- */
+.section-title,
+.role-title,
+.bio-rule,
+.bio-text {
+    animation: rise-in 700ms var(--ease-out-expo) both;
+}
+
+.section-title { animation-delay: 160ms; }
+.role-title { animation-delay: 260ms; }
+.bio-rule { animation-delay: 340ms; }
+.bio-text { animation-delay: 420ms; }
+
+.image-frame {
+    animation: frame-in 900ms var(--ease-out-expo) both;
+    animation-delay: 80ms;
+}
+
+.signature {
+    animation: sign-in 1100ms var(--ease-out-expo) both;
+    animation-delay: 620ms;
+}
+
+@keyframes rise-in {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes frame-in {
+    from { opacity: 0; transform: translateX(-34px) rotate(-3deg); }
+    to { opacity: 1; transform: none; }
+}
+
+/* La firma conserva su inclinación final de -5deg */
+@keyframes sign-in {
+    from { opacity: 0; transform: rotate(-5deg) translateY(16px) scale(0.94); }
+    to { opacity: 1; transform: rotate(-5deg); }
+}
+
+/* ----- Móvil ------------------------------------------------------------- */
 @media (max-width: 768px) {
     .about-section {
         height: 100vh;
@@ -97,14 +213,29 @@
         padding: 2rem 0;
     }
 
+    .panel-stage {
+        width: 95%;
+        margin: auto;
+    }
+
     .panel-container {
         flex-direction: column;
         text-align: center;
-        width: 95%;
+        width: 100%;
         padding: 1.5rem;
         gap: 1.5rem;
         transform: none;
-        margin: auto;
+        outline-offset: -10px;
+        outline-width: 4px;
+        box-shadow:
+            inset 0 0 60px rgba(120, 90, 40, 0.22),
+            8px 8px 0 var(--prophet-gold),
+            var(--shadow-md);
+    }
+
+    .panel-corner {
+        width: 32px;
+        height: 32px;
     }
 
     .image-frame {
@@ -115,25 +246,31 @@
     }
 
     .section-title {
-        font-size: 2rem;
         border-bottom-width: 2px;
     }
 
     .role-title {
-        font-size: 1.1rem;
-        margin-bottom: 1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .bio-rule {
+        margin: 0 auto 1rem;
+        width: 180px;
     }
 
     .bio-text {
-        font-size: 1rem;
         line-height: 1.4;
         margin-bottom: 1rem;
     }
 
     .signature {
-        font-size: 2.5rem;
         text-align: center;
         margin-top: 0.5rem;
         transform: rotate(-2deg);
+    }
+
+    @keyframes sign-in {
+        from { opacity: 0; transform: rotate(-2deg) translateY(12px) scale(0.94); }
+        to { opacity: 1; transform: rotate(-2deg); }
     }
 }

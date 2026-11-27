@@ -1,11 +1,15 @@
 <section class="contact-section">
-    <div class="columbia-frame">
+    <div class="sky-layer far" aria-hidden="true"></div>
+    <div class="sky-layer near" aria-hidden="true"></div>
+    <div class="sun-rays" aria-hidden="true"></div>
+
+    <div class="columbia-frame" appReveal="zoom">
         <div class="ornament top-left"></div>
         <div class="ornament top-right"></div>
 
         <div class="content-wrapper">
-            <h1 class="columbia-title">MIS DATOS</h1>
-            <div class="divider"></div>
+            <h1 class="columbia-title">Mis datos</h1>
+            <div class="ornament-rule"></div>
 
             <div class="personal-info">
                 <h2 class="name">EDWIN STEVEN NIÑO TORRES</h2>
@@ -14,17 +18,17 @@
             </div>
 
             <div class="button-container">
-                <button class="vigor-btn linkedin" (click)="openLinkedIn()">
+                <button class="vigor-btn linkedin" appReveal="up" [revealDelay]="120" (click)="openLinkedIn()">
                     <span class="icon">LINKEDIN</span>
                     <span class="sub-text">RED PROFESIONAL</span>
                 </button>
 
-                <button class="vigor-btn github" (click)="openGitHub()">
+                <button class="vigor-btn github" appReveal="up" [revealDelay]="240" (click)="openGitHub()">
                     <span class="icon">GITHUB</span>
                     <span class="sub-text">REPOSITORIO DE CÓDIGO</span>
                 </button>
 
-                <button class="vigor-btn email" (click)="sendEmail()">
+                <button class="vigor-btn email" appReveal="up" [revealDelay]="360" (click)="sendEmail()">
                     <span class="icon">CORREO</span>
                     <span class="sub-text">CONTACTO DIRECTO</span>
                 </button>

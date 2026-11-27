@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { RevealDirective } from '../../shared/directives/reveal.directive';
 
 @Component({
     selector: 'app-home',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, RevealDirective],
     templateUrl: './home.html',
     styleUrl: './home.scss',
 })

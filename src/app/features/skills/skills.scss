@@ -1,595 +1,503 @@
+/* ===== HABILIDADES — vitrina de Vigores ==================================
+   Cada tecnología es un frasco de vidrio con el líquido del color de su marca.
+
+   Sin tamaños fijos ni márgenes negativos: los compartimentos crecen en
+   proporción a cuántos frascos llevan (flex: n) y bajan de fila solos; el
+   frasco escala con el ancho y también con el alto, para que la vitrina
+   quepa en pantallas bajas.
+
+   Rendimiento: solo se anima transform y opacity. Lo que va en bucle (líquido
+   y burbujas) se activa únicamente en el frasco bajo el cursor.
+   ====================================================================== */
+
 .skills-section {
     height: 100vh;
     width: 100%;
-    /* Centrado real: reservar header arriba y footer fijo abajo */
+    /* Centrado real: reservar el header fijo arriba */
     padding-top: var(--header-height);
-    padding-bottom: var(--footer-height);
     box-sizing: border-box;
-    background-color: #1a1a1a;
-    background-image:
-        radial-gradient(circle at 50% 50%, transparent 20%, rgba(0, 0, 0, 0.8) 120%),
-        linear-gradient(0deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    background-size: 100% 100%, 40px 40px, 40px 40px;
     display: flex;
     justify-content: center;
     overflow-y: auto;
     position: relative;
+    /* Taller con plano técnico y chapa cepillada */
+    background-color: #14181C;
+    background-image:
+        radial-gradient(ellipse 62% 48% at 50% 0%, rgba(212, 175, 55, 0.13), transparent 72%),
+        radial-gradient(circle at 50% 48%, transparent 26%, rgba(0, 0, 0, 0.86) 118%),
+        linear-gradient(0deg, rgba(124, 185, 232, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124, 185, 232, 0.055) 1px, transparent 1px),
+        var(--tex-metal),
+        linear-gradient(180deg, #222A30, #0C1013);
+    background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px, 512px 256px, 100% 100%;
+    background-blend-mode: normal, normal, normal, normal, soft-light, normal;
 }
 
 .content-wrapper {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    width: 100%;
     /* margin:auto centra y, si no cabe, deja todo alcanzable con scroll */
     margin: auto 0;
-    padding-top: 2rem;
-    gap: 1rem;
-    position: relative;
-}
-
-.section-title {
-    position: relative;
-    z-index: 20;
-    top: auto;
-    width: 100%;
-    text-align: center;
-    font-family: var(--font-header);
-    font-size: 3.5rem;
-    color: #cfd8dc;
-    text-shadow: 2px 2px 0px #000;
-    margin: 0;
-    text-decoration: underline;
-    text-decoration-color: #cfd8dc;
-    text-underline-offset: 8px;
-    text-decoration-thickness: 2px;
-}
-
-.navigation-controls {
-    position: absolute;
-    top: 20%;
-    width: 90%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 20;
-    pointer-events: none;
-
-    .nav-btn {
-        pointer-events: auto;
-    }
-}
-
-.animation-stage {
-    position: relative;
-    width: 100%;
-    min-height: 70vh;
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    overflow-y: auto;
-}
-
-.category-panel {
-    width: 100%;
-    height: 100%;
+    width: min(1240px, 94vw);
+    padding: clamp(0.75rem, 2.2vh, 2rem) 0 clamp(1rem, 2.4vh, 2.5rem);
     display: flex;
     flex-direction: column;
     align-items: center;
-    overflow-y: hidden;
-    scrollbar-width: none;
+    gap: clamp(0.5rem, 1.6vh, 1.2rem);
 }
 
-.nav-btn {
-    background: linear-gradient(180deg, #4a4a4a, #2b2b2b);
-    border: 2px solid var(--prophet-gold);
-    border-radius: 50%;
-    width: 50px;
-    height: 50px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: var(--prophet-gold);
-    font-size: 1.5rem;
-    cursor: pointer;
+/* ----- Marquesina ------------------------------------------------------- */
+.marquee {
+    position: relative;
+    max-width: 100%;
+    padding: clamp(0.55rem, 1.3vh, 1.1rem) clamp(1.6rem, 6vw, 4.5rem);
+    border-radius: 14px;
+    background: radial-gradient(ellipse at 50% 30%, #5A1010, #2A0606 75%);
+    border: 3px solid var(--prophet-gold);
     box-shadow:
-        inset 1px 1px 0 rgba(255, 255, 255, 0.1),
-        0 4px 6px rgba(0, 0, 0, 0.5);
-    transition: all 0.2s ease;
-
-    &:hover {
-        background: linear-gradient(180deg, #5a5a5a, #3b3b3b);
-        transform: scale(1.1);
-        box-shadow: 0 0 10px var(--prophet-gold);
-    }
-
-    &.hidden {
-        opacity: 0;
-        pointer-events: none;
-    }
+        0 0 0 5px #1C1208,
+        0 0 0 7px var(--gold-deep),
+        0 0 34px rgba(212, 175, 55, 0.22),
+        var(--shadow-lg);
+    animation: marquee-in 800ms var(--ease-out-expo) backwards;
 }
 
-.skills-list-panel {
-    position: relative;
-    top: auto;
-    width: 60%;
-    max-width: 600px;
-    background: rgba(20, 20, 20, 0.85);
-    border: 2px solid var(--prophet-gold);
-    border-radius: 4px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
-    backdrop-filter: blur(5px);
-    text-align: center;
-}
-
-.list-title {
-    font-family: var(--font-header);
-    color: var(--prophet-gold);
-    font-size: 1.8rem;
-    margin-bottom: 1rem;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
-    padding-bottom: 0.5rem;
-}
-
-.skills-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1rem 2rem;
-}
-
-.skills-list li {
-    font-family: var(--font-sub);
-    color: var(--vintage-cream);
-    font-size: 1.1rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    position: relative;
-
-    &::before {
-        content: "◆";
-        color: var(--prophet-gold);
-        margin-right: 0.5rem;
-        font-size: 0.8rem;
-        vertical-align: middle;
-    }
-}
-
-.gears-container {
-    position: relative;
-    width: 100%;
-    height: auto;
-    top: auto;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 3rem;
-    padding: 2rem;
-    max-width: 1200px;
-}
-
-.gear {
-    --gear-base: var(--brass);
-    --gear-dark: #8a7c45;
-    --gear-light: var(--prophet-gold);
-
-    position: relative;
-    border-radius: 50%;
+/* Dos capas de bombillas intercaladas que se alternan: solo se anima su
+   opacidad, así que el compositor lo hace sin repintar nada */
+.bulbs {
+    --bulb: radial-gradient(circle, #FFF8DC 0 2px, #FFD36B 3px, rgba(255, 196, 80, 0.35) 5px, transparent 7px);
+    position: absolute;
+    inset: 4px;
+    border-radius: 10px;
+    pointer-events: none;
     background:
-        radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.3) 100%),
-        conic-gradient(from 0deg, var(--gear-base) 0%, var(--gear-dark) 25%, var(--gear-light) 50%, var(--gear-dark) 75%, var(--gear-base) 100%);
+        var(--bulb) 0 0 / 24px 14px repeat-x,
+        var(--bulb) 0 100% / 24px 14px repeat-x,
+        var(--bulb) 0 0 / 14px 24px repeat-y,
+        var(--bulb) 100% 0 / 14px 24px repeat-y;
+    animation: bulbs-blink 1.4s linear infinite;
+}
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.bulbs.even {
+    background-position: 12px 0, 12px 100%, 0 12px, 100% 12px;
+    animation-delay: -0.7s;
+}
+
+@keyframes bulbs-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0.22; }
+}
+
+.marquee-title {
+    position: relative;
+    z-index: 1;
+    margin: 0;
     font-family: var(--font-header);
-    color: #1a1a1a;
-    font-weight: 700;
+    font-size: var(--fs-display);
+    letter-spacing: 2px;
+    line-height: 1.1;
     text-align: center;
+    text-wrap: balance;
+    background: linear-gradient(180deg,
+            var(--gold-light) 0%,
+            var(--prophet-gold) 44%,
+            var(--gold-deep) 70%,
+            var(--prophet-gold) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 10px rgba(255, 200, 90, 0.3)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.8));
+}
 
+@keyframes marquee-in {
+    from { opacity: 0; transform: translateY(-20px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+}
+
+.tagline {
+    margin: 0;
+    font-family: var(--font-main);
+    font-style: italic;
+    font-size: var(--fs-lead);
+    color: rgba(253, 245, 230, 0.78);
+    text-align: center;
+    animation: marquee-in 800ms var(--ease-out-expo) 120ms backwards;
+}
+
+/* ----- Vitrina ---------------------------------------------------------- */
+.cabinet {
+    /* Escala con el ancho y con el alto: en un portátil de 768 px de alto la
+       vitrina entera cabe sin scroll */
+    --bottle-w: clamp(48px, min(4.4vw + 22px, 7.8vh), 92px);
+    --lift: clamp(0.55rem, 1.2vh, 0.9rem);
+    --slot: calc(var(--bottle-w) + clamp(1.4rem, 2vw + 0.6rem, 2.4rem));
+
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.6rem, 1.4vw, 1.1rem);
+    padding: clamp(0.6rem, 1.6vw, 1.25rem);
+    border-radius: 10px;
+    background-color: #24160F;
+    /* Las sombras difuminadas (interior de 50 px, exterior de 110 px) eran lo
+       más caro de rasterizar al entrar en la sección: degradados en su lugar */
+    background-image:
+        radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.5) 100%),
+        var(--tex-wood),
+        linear-gradient(176deg, #3B2418, #1D120B);
+    background-size: 100% 100%, 520px 260px, 100% 100%;
+    background-blend-mode: normal, overlay, normal;
+    border: 2px solid var(--gold-deep);
     box-shadow:
-        10px 10px 30px rgba(0, 0, 0, 0.6),
-        inset 2px 2px 5px rgba(255, 255, 255, 0.4),
-        inset -2px -2px 5px rgba(0, 0, 0, 0.6);
+        inset 0 0 0 3px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 5px rgba(212, 175, 55, 0.3),
+        0 18px 40px rgba(0, 0, 0, 0.6);
+    animation: cabinet-in 800ms var(--ease-out-expo) 80ms backwards;
 
-    animation: spin 10s linear infinite;
-    flex-shrink: 0;
-    transition: all 0.5s ease;
-
+    /* Remaches de latón en las esquinas */
     &::before {
-        content: "";
+        --rivet: radial-gradient(circle, #EBD592 0 2px, #6B5320 3px, transparent 4px);
+        content: '';
         position: absolute;
-        top: -12px;
-        left: -12px;
-        right: -12px;
-        bottom: -12px;
-        z-index: -1;
-        border-radius: 50%;
-        background: repeating-conic-gradient(from 0deg,
-                var(--gear-base) 0deg 9deg,
-                transparent 9deg 18deg);
-        -webkit-mask: radial-gradient(transparent 62%, black 63%);
-        mask: radial-gradient(transparent 62%, black 63%);
+        inset: 8px;
+        pointer-events: none;
+        background:
+            var(--rivet) 0 0 / 10px 10px no-repeat,
+            var(--rivet) 100% 0 / 10px 10px no-repeat,
+            var(--rivet) 0 100% / 10px 10px no-repeat,
+            var(--rivet) 100% 100% / 10px 10px no-repeat;
     }
+}
 
+.tier {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: inherit;
+}
+
+@keyframes cabinet-in {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Cada compartimento crece en proporción a sus frascos: 4 frascos, el doble
+   que 2. Cuando no caben en la fila, bajan solos. */
+.compartment {
+    flex: var(--n) 1 calc(var(--n) * var(--slot));
+    max-width: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: clamp(0.6rem, 1.2vh, 0.9rem);
+    border-radius: 6px;
+    overflow: hidden;
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.6), transparent 22%),
+        linear-gradient(180deg, rgba(8, 12, 16, 0.94), rgba(18, 24, 28, 0.97));
+    border: 1px solid rgba(212, 175, 55, 0.42);
+    box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+        0 4px 10px rgba(0, 0, 0, 0.4);
+
+    /* Reflejo del cristal de la vitrina */
     &::after {
-        content: "";
+        content: '';
         position: absolute;
-        top: 15%;
-        left: 15%;
-        right: 15%;
-        bottom: 15%;
-        border-radius: 50%;
-        border: 4px solid rgba(0, 0, 0, 0.4);
-        box-shadow:
-            inset 2px 2px 5px rgba(0, 0, 0, 0.5),
-            2px 2px 5px rgba(255, 255, 255, 0.2);
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        background: linear-gradient(115deg,
+                transparent 0 18%,
+                rgba(255, 255, 255, 0.06) 18% 24%,
+                transparent 24% 60%,
+                rgba(255, 255, 255, 0.035) 60% 63%,
+                transparent 63%);
+    }
+}
+
+.plate {
+    position: relative;
+    z-index: 2;
+    margin: clamp(0.5rem, 1.2vh, 0.75rem) auto 0;
+    padding: 0.3rem 1.5rem;
+    font-family: var(--font-sub);
+    font-weight: 700;
+    font-size: var(--fs-label);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #2B1E0A;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+    border-radius: 3px;
+    background:
+        radial-gradient(circle at 0.6rem 50%, #6B5320 0 2px, transparent 3px),
+        radial-gradient(circle at calc(100% - 0.6rem) 50%, #6B5320 0 2px, transparent 3px),
+        linear-gradient(180deg, var(--gold-light), var(--prophet-gold) 45%, var(--gold-deep));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.6),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.3),
+        0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Repisa. Los frascos no dejan hueco entre sí (column-gap: 0) y crecen hasta
+   llenar su fila, así que las tablas de cada frasco forman una repisa entera
+   por fila, también cuando se parten en dos filas en el móvil.
+   Alineados por arriba (no por abajo): todos los frascos miden lo mismo, así
+   que las tablas quedan a la misma altura aunque un nombre ocupe dos líneas. */
+.shelf {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    margin: 0;
+    padding: 0.4rem 0 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    column-gap: 0;
+    row-gap: 0.9rem;
+}
+
+/* ----- Frasco ----------------------------------------------------------- */
+.vigor {
+    position: relative;
+    flex: 1 0 var(--slot);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: var(--lift);
+}
+
+.glow {
+    position: absolute;
+    top: var(--lift);
+    left: 50%;
+    width: calc(var(--bottle-w) * 1.7);
+    aspect-ratio: 1;
+    transform: translate(-50%, -4%);
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--liquid) 70%, transparent) 0%, transparent 65%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+}
+
+.bottle {
+    position: relative;
+    display: block;
+    width: var(--bottle-w);
+    height: calc(var(--bottle-w) * 1.75);
+    transform-origin: 50% 100%;
+    transition: transform 0.5s var(--ease-spring);
+    /* 'backwards' y no 'both': al terminar, el hover recupera el transform */
+    animation: drop-in 700ms var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--i) * 45ms + 200ms);
+}
+
+@keyframes drop-in {
+    0% { opacity: 0; transform: translateY(-36px); }
+    60% { opacity: 1; transform: translateY(3px); }
+    100% { opacity: 1; transform: none; }
+}
+
+.cork {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 50%;
+    width: 34%;
+    height: 12%;
+    transform: translateX(-50%);
+    border-radius: 3px 3px 2px 2px;
+    background: linear-gradient(90deg, #5B3A1E, #B07C45 45%, #7A4F28);
+    box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.4);
+
+    /* Sello de lacre del color del Vigor */
+    &::after {
+        content: '';
+        position: absolute;
+        left: -14%;
+        right: -14%;
+        bottom: -38%;
+        height: 58%;
+        border-radius: 40% 40% 50% 50% / 50% 50% 60% 60%;
+        background: radial-gradient(circle at 35% 30%,
+                color-mix(in srgb, var(--liquid) 55%, white),
+                color-mix(in srgb, var(--liquid) 75%, black) 72%);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+}
+
+.neck {
+    position: absolute;
+    z-index: 1;
+    top: 10%;
+    left: 50%;
+    width: 30%;
+    height: 16%;
+    transform: translateX(-50%);
+    border: 2px solid rgba(220, 235, 245, 0.4);
+    border-bottom: none;
+    border-radius: 2px 2px 0 0;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05) 40%, rgba(255, 255, 255, 0.14));
+}
+
+.body {
+    position: absolute;
+    top: 24%;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    overflow: hidden;
+    border-radius: 40% 40% 14% 14% / 24% 24% 8% 8%;
+    border: 2px solid rgba(220, 235, 245, 0.42);
+    background:
+        linear-gradient(0deg, rgba(0, 0, 0, 0.35), transparent 12%),
+        linear-gradient(90deg,
+            rgba(255, 255, 255, 0.1),
+            rgba(255, 255, 255, 0.03) 35%,
+            rgba(255, 255, 255, 0) 65%,
+            rgba(255, 255, 255, 0.08));
+}
+
+/* Un cuadrado redondeado enorme: su borde superior es la superficie del
+   líquido. En reposo está quieto (superficie plana); al girar, ondula. */
+.liquid {
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    width: 300%;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    border-radius: 43%;
+    background: var(--liquid);
+}
+
+.shade {
+    position: absolute;
+    inset: 30% 0 0 0;
+    pointer-events: none;
+    background: linear-gradient(180deg,
+            rgba(255, 255, 255, 0.28) 0,
+            rgba(255, 255, 255, 0) 14%,
+            rgba(0, 0, 0, 0) 55%,
+            rgba(0, 0, 0, 0.38));
+}
+
+.bubble {
+    position: absolute;
+    bottom: 10%;
+    width: 7%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.72);
+    opacity: 0;
+
+    &.b1 { left: 30%; }
+    &.b2 { left: 56%; width: 5%; }
+    &.b3 { left: 72%; width: 6%; }
+}
+
+.emblem {
+    position: absolute;
+    top: 62%;
+    left: 50%;
+    width: 44%;
+    height: auto;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.55));
+
+    &.wide { width: 74%; }
+}
+
+.glint {
+    position: absolute;
+    top: 8%;
+    left: 11%;
+    width: 13%;
+    height: 72%;
+    border-radius: 999px;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.12) 60%, rgba(255, 255, 255, 0));
+}
+
+.ledge {
+    position: relative;
+    z-index: 1;
+    align-self: stretch;
+    height: 10px;
+    margin-top: -1px;
+    background-color: #3D2619;
+    background-image: var(--tex-wood), linear-gradient(180deg, #7A5038, #3D2619);
+    background-size: 420px 120px, 100% 100%;
+    background-blend-mode: overlay, normal;
+    border-top: 2px solid rgba(212, 175, 55, 0.6);
+
+    /* Sombra proyectada bajo la tabla, sin desenfoque */
+    &::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        height: 8px;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.5), transparent);
         pointer-events: none;
     }
 }
 
-.gear-icon-wrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    animation: spin-reverse 10s linear infinite;
-    width: 60%;
-    height: 60%;
+.name {
+    max-width: 100%;
+    margin: 0.45rem 0.15rem 0;
+    font-family: var(--font-sub);
+    font-weight: 700;
+    font-size: clamp(0.6rem, 0.45rem + 0.35vw, 0.86rem);
+    letter-spacing: 0.5px;
+    line-height: 1.25;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--vintage-cream);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    transition: color 0.3s ease;
 }
 
-.gear-icon {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.5));
-    transition: filter 0.3s ease;
-}
-
-.gear:hover .gear-icon {
-    filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.5)) brightness(1.2);
-}
-
-.gear.reverse {
-    animation-direction: reverse;
-
-    .gear-icon-wrapper {
-        animation-direction: normal;
+/* ----- Al pasar el cursor: el Vigor se activa ---------------------------- */
+@media (hover: hover) {
+    .vigor:hover {
+        .bottle { transform: translateY(-10px) rotate(-4deg); }
+        .glow { opacity: 0.55; }
+        .liquid { animation: slosh 2.6s linear infinite; }
+        .bubble { animation: bubble-rise 1.5s ease-in infinite; }
+        .b2 { animation-delay: 0.5s; }
+        .b3 { animation-delay: 0.9s; }
+        .name { color: var(--gold-light); }
     }
 }
 
-@keyframes spin {
-    from {
-        transform: rotate(0deg);
-    }
-
-    to {
-        transform: rotate(360deg);
-    }
+@keyframes slosh {
+    from { transform: translateX(-50%) rotate(0deg); }
+    to { transform: translateX(-50%) rotate(360deg); }
 }
 
-@keyframes spin-reverse {
-    from {
-        transform: rotate(360deg);
-    }
-
-    to {
-        transform: rotate(0deg);
-    }
+@keyframes bubble-rise {
+    0% { opacity: 0; transform: translateY(0); }
+    15% { opacity: 0.85; }
+    80% { opacity: 0.6; }
+    100% { opacity: 0; transform: translateY(calc(var(--bottle-w) * -0.75)); }
 }
 
-.gear.expert,
-.gear.large {
-    width: 260px;
-    height: 260px;
-    animation-duration: 14s;
-
-    .gear-icon-wrapper {
-        animation-duration: 14s;
-    }
-}
-
-.gear.intermediate,
-.gear.medium {
-    width: 180px;
-    height: 180px;
-    animation-duration: 10s;
-
-    .gear-icon-wrapper {
-        animation-duration: 10s;
-    }
-}
-
-.gear.basic,
-.gear.small {
-    width: 120px;
-    height: 120px;
-    animation-duration: 7s;
-
-    .gear-icon-wrapper {
-        animation-duration: 7s;
-    }
-}
-
-
-.gear-java {
-    --gear-base: #f89820;
-    --gear-dark: #a05a00;
-    --gear-light: #ffd590;
-    animation-direction: normal;
-    z-index: 2;
-    margin-right: -34px;
-
-    .gear-icon-wrapper {
-        animation-direction: normal;
-    }
-}
-
-.gear-spring-boot {
-    --gear-base: #6db33f;
-    --gear-dark: #3d6e1e;
-    --gear-light: #a3e678;
-    animation-direction: reverse;
-    z-index: 1;
-    margin-left: 0px;
-
-    .gear-icon-wrapper {
-        animation-name: spin;
-        animation-direction: normal;
-    }
-}
-
-.gear-python {
-    --gear-base: #3776ab;
-    --gear-dark: #1e4b75;
-    --gear-light: #ffd43b;
-}
-
-.gear-cplusplus {
-    --gear-base: #00599c;
-    --gear-dark: #003661;
-    --gear-light: #659ad2;
-}
-
-.gear-oracle {
-    --gear-base: #f80000;
-    --gear-dark: #990000;
-    --gear-light: #ff6666;
-
-    animation-direction: reverse;
-
-    .gear-icon-wrapper {
-        animation-name: spin;
-        animation-direction: normal;
-    }
-
-}
-
-.gear-mysql {
-    --gear-base: #4479a1;
-    --gear-dark: #224a6b;
-    --gear-light: #88b1d1;
-}
-
-.gear-mongodb {
-    --gear-base: #47a248;
-    --gear-dark: #256126;
-    --gear-light: #85d686;
-}
-
-.gear-docker {
-    --gear-base: #2496ed;
-    --gear-dark: #125aa3;
-    --gear-light: #70baff;
-}
-
-.gear-git {
-    --gear-base: #f05032;
-    --gear-dark: #a32a12;
-    --gear-light: #ff8c75;
-}
-
-.gear-github {
-    --gear-base: #4a4a4a;
-    --gear-dark: #2b2b2b;
-    --gear-light: #888;
-}
-
-.gear-keycloak {
-    --gear-base: #008da6;
-    --gear-dark: #005a6b;
-    --gear-light: #5ce6ff;
-}
-
-
-.gear-angular {
-    --gear-base: #dd0031;
-    --gear-dark: #a6120d;
-    --gear-light: #f26f86;
-
-    width: 280px;
-    height: 280px;
-    z-index: 10;
-    margin-right: 5px;
-    margin-top: 10px;
-    animation-duration: 20s;
-
-    .gear-icon-wrapper {
-        animation-duration: 20s;
-    }
-}
-
-.gear-typescript {
-    --gear-base: #3178c6;
-    --gear-dark: #235a97;
-    --gear-light: #74a8e6;
-
-    width: 140px;
-    height: 140px;
-    z-index: 5;
-    margin-left: -40px;
-    margin-top: -80px;
-    animation-direction: reverse;
-
-    .gear-icon-wrapper {
-        animation-name: spin;
-        animation-direction: normal;
-    }
-}
-
-.gear-html {
-    --gear-base: #e34f26;
-    --gear-dark: #b53816;
-    --gear-light: #ff7e5c;
-
-    width: 140px;
-    height: 140px;
-    z-index: 5;
-    margin-left: -60px;
-    margin-top: 175px;
-    animation-direction: normal;
-
-    .gear-icon-wrapper {
-        animation-direction: normal;
-    }
-}
-
-.gear-scss {
-    --gear-base: #cd6799;
-    --gear-dark: #9c4871;
-    --gear-light: #e69bc0;
-
-    width: 140px;
-    height: 140px;
-    z-index: 5;
-    margin-left: -45px;
-    margin-top: 0px;
-    animation-direction: reverse;
-    background: radial-gradient(circle, #cd6799 40%, #9c4871 100%);
-    border-color: #9c4871;
-
-    .gear-icon-wrapper {
-        animation-name: spin;
-        animation-direction: normal;
-    }
-}
-
+/* ----- Móvil ------------------------------------------------------------ */
 @media (max-width: 768px) {
-    .skills-section {
-        padding-top: calc(var(--header-height) + 1rem);
-        align-items: flex-start;
-        height: 100vh;
-        overflow-y: auto;
+    .marquee {
+        border-radius: 10px;
     }
 
-    .content-wrapper {
-        padding-top: 2rem;
-        height: auto;
-        justify-content: flex-start;
-        padding-bottom: 4rem;
+    .bulbs {
+        border-radius: 7px;
     }
 
-    .section-title {
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
-    }
-
-    .navigation-controls {
-        top: 15%;
-        width: 95%;
-
-        .nav-btn {
-            width: 40px;
-            height: 40px;
-            font-size: 1.2rem;
-            background: rgba(74, 74, 74, 0.8);
-        }
-    }
-
-    .skills-list-panel {
-        width: 90%;
-        max-width: none;
-        padding: 1rem;
-        margin-bottom: 2rem;
-    }
-
-    .list-title {
-        font-size: 1.5rem;
-    }
-
-    .skills-list {
-        gap: 0.5rem 1rem;
-    }
-
-    .skills-list li {
-        font-size: 0.95rem;
-        width: 45%;
-        text-align: left;
-    }
-
-    .gears-container {
-        gap: 0.5rem;
-        padding: 1rem;
-        justify-content: center;
-    }
-
-    .gear.expert,
-    .gear.large,
-    .gear-angular {
-        width: 140px;
-        height: 140px;
-    }
-
-    .gear.intermediate,
-    .gear.medium {
-        width: 100px;
-        height: 100px;
-    }
-
-    .gear.basic,
-    .gear.small {
-        width: 80px;
-        height: 80px;
-    }
-
-    .gear-angular {
-        margin-right: 0;
-        margin-top: 0;
-    }
-
-    .gear-typescript {
-        width: 70px;
-        height: 70px;
-        margin-left: -20px;
-        margin-top: -40px;
-    }
-
-    .gear-html {
-        width: 70px;
-        height: 70px;
-        margin-left: -30px;
-        margin-top: 90px;
-    }
-
-    .gear-scss {
-        width: 70px;
-        height: 70px;
-        margin-left: -20px;
-        margin-top: 0;
-    }
-
-    .gear-java {
-        margin-right: -15px;
-    }
-
-    .gear-spring-boot {
-        margin-left: -15px;
+    .name {
+        letter-spacing: 0;
     }
 }

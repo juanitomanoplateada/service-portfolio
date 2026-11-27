@@ -1,132 +1,87 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { trigger, transition, style, animate, query, group } from '@angular/animations';
 
 interface Skill {
   name: string;
-  iconUrl: string;
-  level?: 'expert' | 'intermediate' | 'basic';
-  group?: string;
+  icon: string;
+  /** Color del líquido del frasco: el de la marca. */
+  color: string;
+  /** Logotipos apaisados (como el de Oracle) necesitan más ancho para leerse. */
+  wide?: boolean;
 }
 
-interface SkillCategory {
+interface SkillGroup {
   name: string;
   skills: Skill[];
 }
 
+/**
+ * Habilidades como Vigores de Columbia: cada tecnología es un frasco en una
+ * vitrina, agrupados por compartimentos. Todo a la vista, sin carrusel, y con
+ * un diseño fluido que se reparte solo según el ancho (ver skills.scss).
+ */
 @Component({
   selector: 'app-skills',
   standalone: true,
-  imports: [CommonModule],
   templateUrl: './skills.html',
   styleUrl: './skills.scss',
-  animations: [
-    trigger('slideInOut', [
-      transition(':increment', [
-        style({ position: 'relative' }),
-        group([
-          query('.category-panel:leave', [
-            style({ position: 'absolute', top: 0, left: 0, width: '100%', zIndex: 1 }),
-            animate('500ms ease-out', style({ transform: 'translateX(-100%)', opacity: 0 }))
-          ], { optional: true }),
-          query('.category-panel:enter', [
-            style({ position: 'absolute', top: 0, left: 0, width: '100%', transform: 'translateX(100%)', opacity: 0, zIndex: 2 }),
-            animate('500ms ease-out', style({ transform: 'translateX(0%)', opacity: 1 }))
-          ], { optional: true })
-        ])
-      ]),
-      transition(':decrement', [
-        style({ position: 'relative' }),
-        group([
-          query('.category-panel:leave', [
-            style({ position: 'absolute', top: 0, left: 0, width: '100%', zIndex: 1 }),
-            animate('500ms ease-out', style({ transform: 'translateX(100%)', opacity: 0 }))
-          ], { optional: true }),
-          query('.category-panel:enter', [
-            style({ position: 'absolute', top: 0, left: 0, width: '100%', transform: 'translateX(-100%)', opacity: 0, zIndex: 2 }),
-            animate('500ms ease-out', style({ transform: 'translateX(0%)', opacity: 1 }))
-          ], { optional: true })
-        ])
-      ])
-    ])
-  ]
 })
 export class Skills {
-  categories: SkillCategory[] = [
+  readonly groups: SkillGroup[] = [
     {
       name: 'Backend',
       skills: [
-        { name: 'Java', iconUrl: 'https://img.icons8.com/ios_filled/512/FFFFFF/java-coffee-cup-logo.png', level: 'expert', group: 'java-spring' },
-        { name: 'Spring Boot', iconUrl: 'https://cdn.simpleicons.org/springboot/white', level: 'expert', group: 'java-spring' },
-
-        { name: 'Python', iconUrl: 'https://img.icons8.com/ios_filled/512/FFFFFF/python.png', level: 'intermediate' },
-        { name: 'C++', iconUrl: 'https://cdn.simpleicons.org/cplusplus/white', level: 'intermediate' }
-      ]
+        { name: 'Java', icon: 'icons/java.svg', color: '#E76F00' },
+        { name: 'Spring Boot', icon: 'icons/springboot.svg', color: '#6DB33F' },
+        { name: 'Python', icon: 'icons/python.svg', color: '#3776AB' },
+        { name: 'C++', icon: 'icons/cplusplus.svg', color: '#00599C' },
+      ],
     },
     {
       name: 'Frontend',
       skills: [
-        { name: 'Angular', iconUrl: 'https://img.icons8.com/ios_filled/512/FFFFFF/angularjs.png', group: 'frontend-core' },
-        { name: 'TypeScript', iconUrl: 'https://img.icons8.com/ios_filled/512/FFFFFF/typescript.png', group: 'frontend-core' },
-        { name: 'HTML', iconUrl: 'https://img.icons8.com/ios_filled/512/FFFFFF/html-5.png', group: 'frontend-core' },
-        { name: 'SCSS', iconUrl: 'https://sass-lang.com/assets/img/styleguide/white.png', group: 'frontend-core' }
-      ]
+        { name: 'Angular', icon: 'icons/angular.svg', color: '#DD0031' },
+        { name: 'TypeScript', icon: 'icons/typescript.svg', color: '#3178C6' },
+        { name: 'HTML', icon: 'icons/html5.svg', color: '#E34F26' },
+        { name: 'SCSS', icon: 'icons/sass.svg', color: '#CD6799' },
+      ],
     },
     {
-      name: 'Bases de Datos',
+      name: 'Bases de datos',
       skills: [
-        { name: 'Oracle', iconUrl: 'https://m.media-amazon.com/images/I/41QodfboFdL.png', level: 'expert' },
-        { name: 'MongoDB', iconUrl: 'https://companieslogo.com/img/orig/MDB.D-9b200438.png?t=1720244492', level: 'expert' }
-      ]
+        { name: 'Oracle', icon: 'icons/oracle.svg', color: '#C74634', wide: true },
+        { name: 'MongoDB', icon: 'icons/mongodb.svg', color: '#47A248' },
+      ],
     },
     {
-      name: 'Herramientas',
+      name: 'DevOps y seguridad',
       skills: [
-        { name: 'Docker', iconUrl: 'https://cdn-icons-png.flaticon.com/512/5969/5969124.png', level: 'expert' },
-        { name: 'Git', iconUrl: 'https://cdn.simpleicons.org/git/white', level: 'expert' },
-        { name: 'Keycloak', iconUrl: 'https://cdn.simpleicons.org/keycloak/white', level: 'expert' }
-      ]
+        { name: 'Docker', icon: 'icons/docker.svg', color: '#2496ED' },
+        { name: 'Git', icon: 'icons/git.svg', color: '#F05032' },
+        { name: 'Keycloak', icon: 'icons/keycloak.svg', color: '#008AAA' },
+      ],
     },
     {
       name: 'Idiomas',
       skills: [
-        { name: 'Español (Nativo)', iconUrl: 'https://cdn-icons-png.flaticon.com/512/6724/6724649.png', level: 'expert' },
-        { name: 'Inglés (B1)', iconUrl: 'https://cdn-icons-png.flaticon.com/512/984/984204.png', level: 'expert' }
-      ]
-    }
+        { name: 'Español (Nativo)', icon: 'icons/flag-co.svg', color: '#E0A800' },
+        { name: 'Inglés (B1)', icon: 'icons/flag-gb.svg', color: '#1F3A93' },
+      ],
+    },
   ];
 
-  selectedCategoryIndex = 0;
+  /**
+   * Dos pisos fijos: lenguajes y frameworks arriba; datos, herramientas e
+   * idiomas abajo. Dentro de cada piso los compartimentos se reparten solos.
+   */
+  readonly tiers: SkillGroup[][] = [this.groups.slice(0, 2), this.groups.slice(2)];
 
-  get selectedCategory(): SkillCategory {
-    return this.categories[this.selectedCategoryIndex];
-  }
-
-  get hasNext(): boolean {
-    return this.selectedCategoryIndex < this.categories.length - 1;
-  }
-
-  get hasPrev(): boolean {
-    return this.selectedCategoryIndex > 0;
-  }
-
-  nextCategory(): void {
-    if (this.hasNext) {
-      this.selectedCategoryIndex++;
+  /** Posición global del frasco, para escalonar la entrada de toda la vitrina. */
+  order(group: SkillGroup, skillIndex: number): number {
+    let n = skillIndex;
+    for (const g of this.groups) {
+      if (g === group) break;
+      n += g.skills.length;
     }
-  }
-
-  prevCategory(): void {
-    if (this.hasPrev) {
-      this.selectedCategoryIndex--;
-    }
-  }
-
-  getSkillClass(skillName: string): string {
-    const safeName = skillName.toLowerCase()
-      .replace(/\+/g, 'plus')
-      .replace(/\s+/g, '-')
-      .replace(/[^a-z0-9-]/g, '');
-    return `gear-${safeName}`;
+    return n;
   }
 }

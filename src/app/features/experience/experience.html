@@ -1,36 +1,63 @@
 <section class="experience-section">
-    <div class="elevator-shaft">
+    <div class="elevator-shaft" aria-hidden="true">
         <div class="cable"></div>
         <div class="cable"></div>
+        <div class="shaft-light"></div>
     </div>
 
     <div class="content-wrapper">
-        <h1 class="section-title">Experiencia</h1>
+        <h1 class="section-title">Experiencia profesional</h1>
 
         <div class="timeline-container">
             <div class="timeline-line"></div>
 
-            @for (item of experienceList; track i; let i = $index) {
-            <div class="experience-item" [class.left]="item.side === 'left'" [class.right]="item.side === 'right'">
+            @for (item of experienceList; track item.id; let i = $index) {
+            <div class="experience-item" [class.left]="item.side === 'left'" [class.right]="item.side === 'right'"
+                [appReveal]="item.side === 'left' ? 'left' : 'right'" [revealDelay]="i * 150">
 
                 <div class="timeline-node">
                     <div class="floor-indicator">{{ i + 1 }}</div>
                 </div>
 
-                <div class="experience-card">
-                    <div class="card-header">
-                        <span class="year">{{ item.year }}</span>
-                        <h3 class="role">{{ item.title }}</h3>
-                    </div>
-                    <div class="card-body">
+                <article class="experience-card">
+                    <header class="card-header">
+                        <span class="period">{{ period(item) }}</span>
+                        <h3 class="role">{{ item.role }}</h3>
                         <h4 class="company">{{ item.company }}</h4>
-                        <p class="description">{{ item.description }}</p>
-                    </div>
+                        <p class="meta">{{ meta(item) }}</p>
+                    </header>
+
+                    <p class="summary">{{ item.summary }}</p>
+
+                    <ul class="stack" aria-label="Tecnologías">
+                        @for (tech of item.stack; track tech) {
+                        <li>{{ tech }}</li>
+                        }
+                    </ul>
+
+                    <details class="detail">
+                        <summary>
+                            <span class="when-closed">Ver detalle</span>
+                            <span class="when-open">Ocultar detalle</span>
+                        </summary>
+                        @if (item.context) {
+                        <p class="context"><strong>Contexto:</strong> {{ item.context }}</p>
+                        }
+                        <ul class="highlights">
+                            @for (h of item.highlights; track h.area) {
+                            <li><strong>{{ h.area }}</strong> — {{ h.text }}</li>
+                            }
+                        </ul>
+                        @if (item.result) {
+                        <p class="result"><strong>Resultado:</strong> {{ item.result }}</p>
+                        }
+                    </details>
+
                     <div class="screw top-left"></div>
                     <div class="screw top-right"></div>
                     <div class="screw bottom-left"></div>
                     <div class="screw bottom-right"></div>
-                </div>
+                </article>
             </div>
             }
         </div>

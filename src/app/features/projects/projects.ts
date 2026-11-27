@@ -2,6 +2,20 @@ import { Component } from '@angular/core';
 import { BookShelfComponent } from '../../shared/components/book-shelf/book-shelf.component';
 import { ProjectBook } from '../../shared/models/project-book.model';
 
+const OWNER = 'juanitomanoplateada';
+
+/*
+ * Resúmenes a partir de los README de cada repositorio (noviembre de 2026).
+ * Dos frases: el detalle está en el README, a un clic con «Repositorio».
+ *
+ * Galerías:
+ *  - Con `source`: se leen del README del repo al abrir Desarrollos (ver
+ *    ProjectGalleryService): mismas capturas, mismo orden, mismo pie de foto.
+ *    `galleryImages` es solo el respaldo por si GitHub no responde, y también
+ *    apunta al repositorio.
+ *  - Sin `source` (repositorio privado, como GELI): `galleryImages` es la
+ *    galería, con las capturas en public/.
+ */
 @Component({
   selector: 'app-projects',
   standalone: true,
@@ -14,70 +28,84 @@ export class Projects {
     {
       id: '1',
       title: 'LancerosFM',
-      subtitle: 'Sitio Oficial de Radio en Vivo',
-      description: 'Sitio oficial de Lanceros Stereo 94.1 FM, emisora comunitaria de Tuta, Boyacá. Aplicación Angular prerenderizada y sin backend propio: el reproductor sobrevive a la navegación, la canción al aire llega por Server-Sent Events desde la cadena Icecast/Zeno Media y MediaSession la lleva a la pantalla de bloqueo. Instalable como PWA.',
-      technologies: ['Angular 22', 'TypeScript', 'PWA', 'SSE', 'Icecast'],
+      subtitle: 'Sitio y reproductor en vivo de la emisora',
+      description: 'Sitio oficial de Lanceros Stereo 94.1 FM, emisora comunitaria de Tuta (Boyacá). Transmite en vivo sin backend propio, muestra la canción al aire en tiempo real y se instala como aplicación.',
+      technologies: ['Angular 22', 'TypeScript 6', 'SCSS', 'Server-Sent Events', 'PWA', 'Vitest', 'Vercel'],
       spineColor: '#02203fff',
       spineTextColor: '#ECF0F1',
-      demoUrl: 'https://www.lancerosfm.com',
+      websiteUrl: 'https://www.lancerosfm.com',
       repoUrl: 'https://github.com/juanitomanoplateada/lancerosfm',
+      source: { owner: OWNER, repo: 'lancerosfm', branch: 'master', screenshotsDir: 'docs/screenshots/' },
       galleryImages: [
-        'https://raw.githubusercontent.com/juanitomanoplateada/lancerosfm/master/public/img/previews/desktop.png',
-        'https://raw.githubusercontent.com/juanitomanoplateada/lancerosfm/master/public/img/previews/mobile.png',
-        'https://raw.githubusercontent.com/juanitomanoplateada/lancerosfm/master/public/img/brand/banner.png',
-        'https://raw.githubusercontent.com/juanitomanoplateada/lancerosfm/master/public/img/logo-512.webp'
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/lancerosfm/master/docs/screenshots/desktop.png', caption: 'Portada en un computador: el logo de la emisora como botón de reproducir, la canción al aire y el acceso para pedir canciones' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/lancerosfm/master/docs/screenshots/mobile.png', caption: 'Portada en el celular con el reproductor y las pestañas de navegación' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/lancerosfm/master/docs/screenshots/mobile-request.png', caption: 'Formulario para pedir una canción por WhatsApp' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/lancerosfm/master/docs/screenshots/mobile-recent.png', caption: 'Lista de las canciones que sonaron hace poco' },
       ]
     },
     {
       id: '2',
       title: 'GELI',
       subtitle: 'Gestor de Equipos de Laboratorio Institucional',
-      description: 'Sistema institucional para el INCITEMA (UPTC) que administra permisos granulares de usuario para el acceso a equipos de laboratorio. Registra detalladamente la información de cada sesión operativa, asegurando la trazabilidad total mediante una arquitectura robusta en Oracle, Spring Boot, Keycloak y Angular.',
-      technologies: ['Oracle', 'Spring Boot', 'Keycloak', 'Angular'],
+      description: 'Sistema del INCITEMA (UPTC) que controla el uso de los equipos de laboratorio: permisos, sesiones, inventario y reportes. Pasó de prototipo académico a solución entregada sobre Spring Boot, Oracle y Keycloak.',
+      technologies: ['Angular', 'Spring Boot', 'Oracle', 'Keycloak', 'TypeScript', 'Chart.js'],
       spineColor: '#af960bff',
       spineTextColor: '#ffffffff',
+      // El repositorio de GELI es privado (GitLab): sus capturas viven aquí, en public/geli.
       galleryImages: [
-        'geli/1.png',
-        'geli/2.png',
-        'geli/3.png',
-        'geli/4.png',
-        'geli/5.png',
-        'geli/6.png'
+        { src: 'geli/1.png', caption: 'Inicio de sesión con la cuenta de correo institucional de la UPTC' },
+        { src: 'geli/2.png', caption: 'Panel del personal de calidad: monitoreo, permisos de uso y reportes' },
+        { src: 'geli/3.png', caption: 'Monitoreo en tiempo real de las sesiones activas en los laboratorios' },
+        { src: 'geli/4.png', caption: 'Reporte de sesiones de uso, con filtros y exportación a Excel y CSV' },
+        { src: 'geli/5.png', caption: 'Panel del personal autorizado: nueva sesión, sesiones activas e historial' },
+        { src: 'geli/6.png', caption: 'Inicio de una nueva sesión: búsqueda del equipo y su estado de uso' },
       ]
     },
     {
       id: '3',
       title: 'RAAADIO',
-      subtitle: 'Sistema de Automatización Radial',
-      description: 'Solución de automatización radial de alto rendimiento para emisoras comunitarias. Construido en C++17 y JUCE 8, ofrece estabilidad industrial, motor de audio de alta fidelidad, y gestión avanzada de programación 24/7.',
-      technologies: ['C++17', 'JUCE 8', 'SQLite3', 'CMake'],
+      subtitle: 'Automatización de radio para Windows',
+      description: 'Automatización de radio para emisoras comunitarias e independientes: dos decks, AutoDJ, tandas de publicidad, streaming a Icecast y registro de emisión, en una sola aplicación de escritorio que funciona sin internet.',
+      technologies: ['C++17', 'JUCE 8', 'SQLite', 'CMake', 'libebur128', 'Icecast'],
       spineColor: '#E67E22',
       spineTextColor: '#ECF0F1',
       repoUrl: 'https://github.com/juanitomanoplateada/raaadio',
+      source: { owner: OWNER, repo: 'raaadio', branch: 'main', screenshotsDir: 'docs/screenshots/',
+        cover: { path: 'Assets/about-banner.png', caption: 'Banner de RAAADIO: un loro con micrófono sobre una onda de sonido' } },
       galleryImages: [
-        'raaadio/1.png',
-        'raaadio/2.png',
-        'raaadio/3.png',
-        'raaadio/4.png',
-        'raaadio/5.png',
-        'raaadio/6.png'
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/Assets/about-banner.png', caption: 'Banner de RAAADIO: un loro con micrófono sobre una onda de sonido' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/docs/screenshots/main-oscuro.png', caption: 'Pantalla principal de RAAADIO en tema oscuro' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/docs/screenshots/main-claro.png', caption: 'Pantalla principal en tema claro' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/docs/screenshots/publicidad.png', caption: 'Pauta de cuñas' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/docs/screenshots/botonera.png', caption: 'Botonera' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/docs/screenshots/historial.png', caption: 'Historial de emisión' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/docs/screenshots/compacto-1366.png', caption: 'Pantalla de 1366 por 768' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/docs/screenshots/generador.png', caption: 'Generador de listas' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/docs/screenshots/ajustes-emision.png', caption: 'Ajustes de emisión' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/docs/screenshots/revision.png', caption: 'Revisión de canciones importadas' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/docs/screenshots/artistas.png', caption: 'Artistas' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/docs/screenshots/buscar-en-internet.png', caption: 'Buscar canciones en internet' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/docs/screenshots/temporales.png', caption: 'Audios temporales' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/raaadio/main/docs/screenshots/temporales-enlace.png', caption: 'Audio de un enlace de Instagram bajándose' },
       ]
     },
     {
       id: '4',
       title: 'ytaPDF',
-      subtitle: 'Editor PDF Web Avanzado',
-      description: 'Editor de PDF web de alto rendimiento para proporcionar una experiencia fluida. Permite visualizar, organizar, modificar y exportar documentos PDF con máxima precisión directamente desde el navegador.',
-      technologies: ['Svelte 5', 'TypeScript', 'Fabric.js v7', 'PDF.js', 'pdf-lib'],
+      subtitle: 'Editor de PDF que no sale del navegador',
+      description: 'Editor de PDF que funciona entero en el navegador: une, organiza, firma, censura y edita el texto original. Sin servidor, los documentos nunca salen del equipo; se instala como app y trabaja sin conexión.',
+      technologies: ['Svelte 5', 'TypeScript', 'PDF.js', 'pdf-lib', 'Fabric.js 7', 'Tesseract.js', 'Vite 7'],
       spineColor: '#FF3E00',
       spineTextColor: '#FFFFFF',
-      demoUrl: 'https://ytapdf.vercel.app/',
+      websiteUrl: 'https://ytapdf.vercel.app/',
       repoUrl: 'https://github.com/juanitomanoplateada/ytaPDF',
+      source: { owner: OWNER, repo: 'ytaPDF', branch: 'main', screenshotsDir: 'public/',
+        cover: { path: 'public/ytaPDF.png', caption: 'Logo de ytaPDF: un chihuahua que muerde un PDF' } },
       galleryImages: [
-        'ytapdf/0.png',
-        'ytapdf/1.png',
-        'ytapdf/2.png',
-        'ytapdf/3.png'
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/ytaPDF/main/public/ytaPDF.png', caption: 'Logo de ytaPDF: un chihuahua que muerde un PDF' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/ytaPDF/main/public/1.png', caption: 'Pantalla de inicio de ytaPDF con el botón para cargar PDF' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/ytaPDF/main/public/2.png', caption: 'Editor con la página de firmas de un contrato de ejemplo: una firma dibujada a mano y seleccionada, un nombre escrito, un sello como imagen y la fecha resaltada' },
+        { src: 'https://raw.githubusercontent.com/juanitomanoplateada/ytaPDF/main/public/3.png', caption: 'Organizador con doce páginas en cuadrícula, dos de ellas seleccionadas y la barra para exportarlas, girarlas o eliminarlas' },
       ]
     }
   ];

@@ -1,9 +1,12 @@
 <div class="library-case">
+    <div class="lamp-glow" aria-hidden="true"></div>
     @if (selectedBook) {
     <div class="backdrop" tabindex="0" (click)="closeInspection()" (keydown.enter)="closeInspection()"></div>
     }
 
     <div class="bookshelf">
+        <div class="wood-side left" aria-hidden="true"></div>
+        <div class="wood-side right" aria-hidden="true"></div>
         <div class="wood-top"></div>
 
         @for (shelf of shelves; track shelfIndex; let shelfIndex = $index) {
@@ -15,11 +18,13 @@
 
                 @if (selectedBook !== book) {
                 <div class="book-spine" [style.background-color]="book.spineColor" [style.color]="book.spineTextColor">
+                    <span class="spine-band top" aria-hidden="true"></span>
                     <div class="spine-text">
                         <span class="spine-title">{{ book.title }}</span>
                         <div class="spine-decor" [style.background-color]="book.spineTextColor"></div>
                         <span class="spine-vol">VOL. {{ i + 1 }}</span>
                     </div>
+                    <span class="spine-band bottom" aria-hidden="true"></span>
                 </div>
                 }
 
@@ -27,6 +32,7 @@
                 <div class="open-book-view" (click)="$event.stopPropagation()"
                     (keydown.enter)="$event.stopPropagation()" tabindex="0">
                     <div class="book-cover-open">
+                        <span class="book-ribbon" aria-hidden="true"></span>
                         <button class="close-book-btn" (click)="closeInspection()">×</button>
 
                         <div class="page left-page">
@@ -38,7 +44,7 @@
                                 <p class="project-desc">{{ book.description }}</p>
 
                                 <div class="tech-section">
-                                    <h4>Realizado con:</h4>
+                                    <h4>Tecnologías utilizadas</h4>
                                     <div class="tech-tags">
                                         @for (tech of book.technologies; track tech) {
                                         <span>{{ tech }}</span>
@@ -47,11 +53,11 @@
                                 </div>
 
                                 <div class="action-buttons">
-                                    @if (book.demoUrl) {
-                                    <a [href]="book.demoUrl" target="_blank" class="btn-launch">Demo</a>
+                                    @if (book.websiteUrl) {
+                                    <a [href]="book.websiteUrl" target="_blank" rel="noopener" class="btn-launch">Sitio web</a>
                                     }
                                     @if (book.repoUrl) {
-                                    <a [href]="book.repoUrl" target="_blank" class="btn-schematics">Repositorio</a>
+                                    <a [href]="book.repoUrl" target="_blank" rel="noopener" class="btn-schematics">Repositorio</a>
                                     }
                                 </div>
                             </div>
@@ -61,24 +67,23 @@
 
                         <div class="page right-page">
                             <div class="page-content">
-                                <h3 class="gallery-title">GALERIA</h3>
+                                <h3 class="gallery-title">GALERÍA</h3>
 
-                                @if (book.galleryImages && book.galleryImages.length > 0) {
+                                @if (galleryOf(book).length > 0) {
                                 <div class="gallery-grid">
-                                    @for (img of book.galleryImages; track img) {
-                                    <div class="gallery-item" tabindex="0" (click)="viewImage(img)"
-                                        (keydown.enter)="viewImage(img)">
-                                        <img [src]="img" alt="Project Screenshot">
+                                    @for (img of galleryOf(book); track img.src; let idx = $index) {
+                                    <div class="gallery-item" tabindex="0" role="button"
+                                        [attr.aria-label]="'Ampliar: ' + img.caption" [title]="img.caption"
+                                        (click)="viewImage(idx)" (keydown.enter)="viewImage(idx)">
+                                        <img [src]="img.src" [alt]="img.caption" loading="lazy" decoding="async">
                                     </div>
                                     }
                                 </div>
+                                @if (book.source) {
+                                <p class="gallery-source">Capturas tomadas del repositorio en GitHub</p>
+                                }
                                 } @else {
-                                <div class="no-images">
-                                    <div
-                                        style="font-family: var(--font-sub); color: #888; font-style: italic; margin-top: 2rem;">
-                                        [ No visual records available ]
-                                    </div>
-                                </div>
+                                <p class="no-images">[ Sin capturas disponibles ]</p>
                                 }
 
                             </div>
@@ -95,7 +100,7 @@
 
         <div class="wood-base"></div>
 
-        @if (selectedImage) {
+        @if (selectedImage; as shown) {
         <div class="image-viewer-backdrop" tabindex="0" (click)="closeImageView()" (keydown.enter)="closeImageView()">
             <button class="close-viewer-btn" (click)="closeImageView()">×</button>
 
@@ -107,10 +112,13 @@
             <button class="nav-btn next-btn" (click)="nextImage($event)">&#10095;</button>
             }
 
-            <div class="image-viewer-content" (click)="$event.stopPropagation()"
+            <figure class="image-viewer-content" (click)="$event.stopPropagation()"
                 (keydown.enter)="$event.stopPropagation()" tabindex="0">
-                <img [src]="selectedImage" alt="Full Screen Preview">
-            </div>
+                <img [src]="shown.src" [alt]="shown.caption">
+                @if (shown.caption) {
+                <figcaption class="viewer-caption">{{ shown.caption }}</figcaption>
+                }
+            </figure>
         </div>
         }
     </div>

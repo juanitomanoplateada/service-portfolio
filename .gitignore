@@ -8,8 +8,10 @@
 
 # Node
 /node_modules
-npm-debug.log
-yarn-error.log
+*.tgz
+
+# Angular: caché de compilación local
+/.angular/
 
 # IDEs and editors
 .idea/
@@ -29,16 +31,37 @@ yarn-error.log
 !.vscode/mcp.json
 .history/*
 
+# Pruebas y calidad
+/coverage
+__screenshots__/
+# SonarQube: carpeta de trabajo del escáner...
+.scannerwork/
+# ...y su configuración, que lleva el token de análisis: nunca al repositorio
+sonar-project.properties
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Despliegue: enlace local con el proyecto de Vercel
+.vercel/
+
+# Claude Code: configuración local de cada máquina
+.claude/settings.local.json
+.claude/launch.json
+
+# Logs (npm, yarn, testem, etc.)
+*.log
+
 # Miscellaneous
-/.angular/cache
 .sass-cache/
 /connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
 /typings
-__screenshots__/
 
 # System files
 .DS_Store
 Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/

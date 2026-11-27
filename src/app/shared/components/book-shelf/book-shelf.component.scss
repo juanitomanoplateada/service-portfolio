@@ -1,3 +1,12 @@
+/* ===== ESTANTERÍA — biblioteca de Columbia =============================== */
+
+@mixin wood($top, $bottom, $size: 420px 210px) {
+    background-color: $bottom;
+    background-image: var(--tex-wood), linear-gradient(176deg, $top, $bottom);
+    background-size: $size, 100% 100%;
+    background-blend-mode: overlay, normal;
+}
+
 :host {
     display: block;
     width: 100%;
@@ -5,20 +14,21 @@
     box-sizing: border-box;
 
     --spine-w: 60px;
-    /* Thicker books */
     --spine-h: clamp(140px, calc(100vh - 558px), 340px);
     --card-w: 1200px;
     --card-h: 800px;
+    --plank: 35px;
 
     @media (max-width: 768px) {
         --spine-w: 45px;
         --spine-h: 260px;
+        --plank: 25px;
     }
 
     @media (max-width: 480px) {
         --spine-w: 35px;
         --spine-h: 220px;
-        /* Fit 6 items: 6 * 35 = 210px + gaps -> ~240px width */
+        --plank: 15px;
     }
 }
 
@@ -28,41 +38,69 @@
     align-items: center;
     height: 100%;
     width: 100%;
+    position: relative;
+}
+
+/* Pozo de luz cálido que cae sobre el mueble */
+.lamp-glow {
+    position: absolute;
+    top: -18%;
+    left: 50%;
+    transform: translateX(-50%);
+    /* Como mucho el ancho del mueble: al 120 % se podía arrastrar de lado en el móvil */
+    width: min(1100px, 100%);
+    /* Termina justo en el borde inferior del mueble: con 150 % sobresalía por
+       abajo y el navegador lo contaba como contenido, añadiendo scroll vacío */
+    height: 118%;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse 54% 46% at 50% 20%, rgba(255, 216, 150, 0.42), transparent 72%),
+        conic-gradient(from 200deg at 50% -8%,
+            transparent 0deg,
+            rgba(255, 226, 170, 0.06) 14deg,
+            rgba(255, 226, 170, 0.14) 28deg,
+            rgba(255, 226, 170, 0.06) 42deg,
+            transparent 56deg);
+    animation: lamp-breathe 7s ease-in-out infinite alternate;
+}
+
+@keyframes lamp-breathe {
+    from { opacity: 0.75; }
+    to { opacity: 1; }
 }
 
 .backdrop {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.85);
+    inset: 0;
+    background: rgba(8, 5, 3, 0.9);
     z-index: 2000;
-    /* Above header (500) */
-    backdrop-filter: blur(8px);
     animation: fadeIn 0.4s ease;
 }
 
 @keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
-/* Bookshelf Structure */
+/* ----- Carcasa del mueble ------------------------------------------------ */
 .bookshelf {
-    background: #3E2723;
+    /* Solo 'relative', sin z-index: con z-index el mueble sería un contexto
+       de apilamiento y el libro abierto (z-index 2010) quedaría atrapado
+       dentro, por debajo del velo (2000). Pinta encima del pozo de luz por
+       orden de documento. */
+    position: relative;
+    @include wood(#4A2F22, #2E1C14, 520px 260px);
     padding: 2.5rem;
-    border: 1.5rem solid #281A14;
-    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8);
+    border: 1.5rem solid transparent;
+    border-image: linear-gradient(150deg, #4C3122, #20130D 45%, #3A2418 100%) 1;
+    box-shadow:
+        inset 0 0 50px rgba(0, 0, 0, 0.55),
+        var(--shadow-xl);
     display: flex;
     flex-direction: column;
     max-width: 95vw;
-    border-radius: 4px;
+    animation: case-in 900ms var(--ease-out-expo) backwards;
 
     @media (max-width: 768px) {
         padding: 1.5rem;
@@ -75,12 +113,38 @@
     }
 }
 
+@keyframes case-in {
+    from { opacity: 0; transform: translateY(38px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Montantes laterales: dan grosor al mueble */
+.wood-side {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    pointer-events: none;
+    z-index: 3;
+
+    &.left {
+        left: 0;
+        background: linear-gradient(90deg, rgba(255, 220, 170, 0.16), rgba(0, 0, 0, 0.55));
+    }
+
+    &.right {
+        right: 0;
+        background: linear-gradient(270deg, rgba(255, 220, 170, 0.1), rgba(0, 0, 0, 0.6));
+    }
+}
+
 .wood-top {
     height: 40px;
-    background: #4E342E;
-    box-shadow: inset 0 -5px 10px rgba(0, 0, 0, 0.5);
-    margin-bottom: 0px;
-    border-bottom: 5px solid #281A14;
+    @include wood(#6A4530, #3B2418, 420px 160px);
+    box-shadow:
+        inset 0 -6px 14px rgba(0, 0, 0, 0.6),
+        inset 0 2px 0 rgba(255, 214, 160, 0.18);
+    border-bottom: 5px solid #1F130D;
 
     @media (max-width: 768px) {
         height: 25px;
@@ -88,75 +152,152 @@
     }
 }
 
+/* ----- Balda ------------------------------------------------------------- */
 .shelf-row {
     display: flex;
     gap: 6px;
     padding: 0 2rem;
     height: clamp(160px, calc(100vh - 538px), 360px);
     align-items: flex-end;
-    background: #150f0b;
-    border-bottom: 35px solid #4e342e;
-    /* The actual shelf plank */
-    box-shadow: inset 0 20px 50px rgba(0, 0, 0, 0.9);
+    /* Fondo de la balda: madera en sombra */
+    @include wood(#2C1B12, #1A0F09, 380px 190px);
+    border-bottom: var(--plank) solid #4E342E;
+    box-shadow: inset 0 18px 42px rgba(0, 0, 0, 0.8);
     position: relative;
+
+    /* Oclusión en las esquinas interiores */
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+            linear-gradient(90deg, rgba(0, 0, 0, 0.6), transparent 12%, transparent 88%, rgba(0, 0, 0, 0.6)),
+            linear-gradient(180deg, rgba(0, 0, 0, 0.62), transparent 22%);
+    }
+
+    /* Tabla frontal con veta y riel de latón */
+    &::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: calc(-1 * var(--plank));
+        height: var(--plank);
+        @include wood(#7A5038, #3D2619, 420px 120px);
+        box-shadow:
+            inset 0 2px 0 rgba(255, 221, 170, 0.35),
+            inset 0 -4px 10px rgba(0, 0, 0, 0.65);
+        border-top: 2px solid rgba(212, 175, 55, 0.55);
+    }
 
     @media (max-width: 768px) {
         height: 280px;
         padding: 0 1rem;
-        border-bottom-width: 25px;
     }
 
     @media (max-width: 480px) {
         height: 240px;
         padding: 0 0.5rem;
         gap: 3px;
-        border-bottom-width: 15px;
     }
 }
 
 .wood-base {
     height: 60px;
-    background: #4E342E;
-    box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.5);
-    border-top: 5px solid #281A14;
+    @include wood(#5C3B29, #2A1A11, 420px 180px);
+    box-shadow:
+        inset 0 6px 14px rgba(0, 0, 0, 0.6),
+        inset 0 -2px 0 rgba(255, 214, 160, 0.1);
+    border-top: 5px solid #1F130D;
 
     @media (max-width: 768px) {
         height: 40px;
     }
 }
 
-/* BOOK SPINES */
+/* ----- Lomos ------------------------------------------------------------- */
 .book-spine-wrapper {
     width: var(--spine-w);
     height: var(--spine-h);
     position: relative;
     cursor: pointer;
-    /* Slower, smoother lift */
-    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
     z-index: 1;
-    perspective: 600px;
+    perspective: 900px;
 }
 
 .book-spine-wrapper:hover:not(.is-inspected):not(.is-hidden) {
-    transform: translateY(-30px) scale(1.05);
     z-index: 10;
 }
 
 .book-spine {
+    position: relative;
     width: 100%;
     height: 100%;
-    border-radius: 3px;
+    border-radius: 3px 3px 2px 2px;
+    /* Grano de piel sobre el color propio de cada tomo */
+    background-image: var(--tex-leather);
+    background-size: 200px 200px;
+    background-blend-mode: soft-light;
     box-shadow:
-        inset 5px 0 10px rgba(0, 0, 0, 0.3),
-        /* Spine curve left */
-        inset -5px 0 10px rgba(0, 0, 0, 0.3),
-        /* Spine curve right */
-        4px 0 8px rgba(0, 0, 0, 0.6);
-    /* Drop shadow */
+        inset 5px 0 10px rgba(0, 0, 0, 0.32),
+        inset -5px 0 10px rgba(0, 0, 0, 0.32),
+        inset 0 -12px 18px rgba(0, 0, 0, 0.28),
+        5px 0 10px rgba(0, 0, 0, 0.6);
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transform-origin: bottom center;
+    transition: transform 0.6s var(--ease-spring), box-shadow 0.45s ease, filter 0.45s ease;
+    /* Entrada: los tomos se colocan en la balda, uno tras otro.
+       'backwards' y no 'forwards': al terminar, el hover recupera el mando. */
+    animation: shelve-in 780ms var(--ease-out-expo) backwards;
+    animation-delay: var(--delay, 0s);
+}
+
+@keyframes shelve-in {
+    from { opacity: 0; transform: translateY(52px) rotateX(-22deg); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Al pasar el cursor el tomo se inclina hacia fuera, como al sacarlo */
+.book-spine-wrapper:hover:not(.is-inspected):not(.is-hidden) .book-spine,
+.book-spine-wrapper:focus-visible:not(.is-inspected):not(.is-hidden) .book-spine {
+    transform: translateY(-14px) rotateX(-15deg) scale(1.03);
+    filter: brightness(1.18);
+    box-shadow:
+        inset 6px 0 12px rgba(0, 0, 0, 0.35),
+        inset -6px 0 12px rgba(0, 0, 0, 0.35),
+        0 22px 34px rgba(0, 0, 0, 0.75);
+}
+
+/* Nervios dorados del lomo */
+.spine-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 11px;
+    pointer-events: none;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.35)),
+        linear-gradient(90deg,
+            rgba(212, 175, 55, 0) 0%,
+            rgba(212, 175, 55, 0.85) 14%,
+            rgba(243, 222, 148, 0.95) 50%,
+            rgba(212, 175, 55, 0.85) 86%,
+            rgba(212, 175, 55, 0) 100%);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.55), 0 -1px 0 rgba(0, 0, 0, 0.45);
+
+    &.top { top: 16px; }
+    &.bottom { bottom: 16px; }
+
+    @media (max-width: 480px) {
+        height: 7px;
+
+        &.top { top: 10px; }
+        &.bottom { bottom: 10px; }
+    }
 }
 
 .spine-text {
@@ -165,7 +306,7 @@
     display: flex;
     align-items: center;
     gap: 1.5rem;
-    height: 90%;
+    height: 72%;
     text-align: center;
 }
 
@@ -173,7 +314,10 @@
     font-family: var(--font-header, 'Rye');
     font-size: 1.4rem;
     letter-spacing: 2px;
-    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+    /* Relieve de letra estampada en oro */
+    text-shadow:
+        0 1px 0 rgba(0, 0, 0, 0.55),
+        0 -1px 0 rgba(255, 255, 255, 0.25);
 
     @media (max-width: 768px) {
         font-size: 1.1rem;
@@ -188,28 +332,27 @@
 
 .spine-decor {
     width: 3px;
-    height: 60px;
-    opacity: 0.7;
+    height: 48px;
+    opacity: 0.75;
     border-radius: 2px;
 
     @media (max-width: 768px) {
-        height: 40px;
+        height: 34px;
     }
 }
 
 .spine-vol {
-    font-family: monospace;
-    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
     opacity: 0.8;
     letter-spacing: 1px;
 
     @media (max-width: 480px) {
         display: none;
-        /* Hide volume number on very small screens to save space */
     }
 }
 
-/* INSPECTED STATE */
+/* ----- Estado de inspección ---------------------------------------------- */
 .book-spine-wrapper.is-hidden {
     opacity: 0;
     pointer-events: none;
@@ -226,106 +369,139 @@
     max-width: 98vw;
     max-height: 96vh;
     z-index: 2010;
-    /* Above backdrop (2000) */
     cursor: default;
 }
 
-/* OPEN BOOK VIEW */
+/* ----- Libro abierto ----------------------------------------------------- */
 .open-book-view {
     width: 100%;
     height: 100%;
-    perspective: 2000px;
-    /* Slower, heavy open animation */
-    animation: openBook 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    perspective: 2400px;
+    animation: openBook 1.1s var(--ease-out-expo) forwards;
 }
 
 @keyframes openBook {
-    from {
-        transform: rotateY(90deg) scale(0.5);
-        opacity: 0;
-    }
-
-    to {
-        transform: rotateY(0) scale(1);
-        opacity: 1;
-    }
+    from { transform: rotateY(84deg) scale(0.62); opacity: 0; }
+    60% { opacity: 1; }
+    to { transform: rotateY(0) scale(1); opacity: 1; }
 }
 
 .book-cover-open {
     width: 100%;
     height: 100%;
-    background: #2c1e1a;
-    padding: 10px;
-    border-radius: 6px;
-    box-shadow: 0 50px 100px rgba(0, 0, 0, 0.9);
+    background-color: #2C1E1A;
+    background-image: var(--tex-leather);
+    background-size: 260px 260px;
+    background-blend-mode: overlay;
+    padding: 12px;
+    border-radius: 7px;
+    /* Filete dorado grabado en la tapa */
+    box-shadow:
+        inset 0 0 0 2px rgba(212, 175, 55, 0.55),
+        inset 0 0 0 6px rgba(0, 0, 0, 0.4),
+        inset 0 0 70px rgba(0, 0, 0, 0.7),
+        var(--shadow-xl);
     display: flex;
-    background-image: url('https://www.transparenttextures.com/patterns/black-leather.png');
     position: relative;
-    /* For close button positioning */
+}
+
+/* Cinta marcapáginas */
+.book-ribbon {
+    position: absolute;
+    top: -6px;
+    right: 13%;
+    width: 26px;
+    height: 128px;
+    z-index: 150;
+    background: linear-gradient(90deg, #5E0F0F, var(--patriot-red) 35%, #A32020 55%, #5E0F0F);
+    box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.6);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+    animation: ribbon-drop 900ms var(--ease-out-expo) 260ms backwards;
+
+    @media (max-width: 900px) {
+        display: none;
+    }
+}
+
+@keyframes ribbon-drop {
+    from { transform: translateY(-128px); opacity: 0; }
+    to { transform: none; opacity: 1; }
 }
 
 .close-book-btn {
     position: absolute;
     top: -15px;
     right: -15px;
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    background: var(--patriot-red);
-    color: white;
-    border: 2px solid white;
+    background: radial-gradient(circle at 35% 30%, var(--red-bright), var(--patriot-red) 70%);
+    color: #fff;
+    border: 2px solid var(--gold-light);
     font-size: 1.5rem;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: pointer;
     z-index: 200;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-    transition: transform 0.2s;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6);
+    transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease;
     line-height: 1;
 
     &:hover {
-        transform: scale(1.1);
+        transform: scale(1.14) rotate(90deg);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7), var(--glow-gold);
     }
 
     @media (max-width: 768px) {
         top: 10px;
         right: 10px;
-        /* Move inside on mobile to avoid overflow issues */
     }
 }
 
 .page {
     flex: 1;
-    background: var(--vintage-cream);
+    min-width: 0;
     padding: 3rem 4rem;
     position: relative;
-    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.15);
-    background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
     display: flex;
     flex-direction: column;
+    background-color: var(--vintage-cream);
+    background-image: var(--tex-paper);
+    background-size: 420px 420px;
+    background-blend-mode: multiply;
+    box-shadow: inset 0 0 50px rgba(120, 90, 40, 0.22);
 }
 
 .left-page {
     border-radius: 4px 0 0 4px;
-    background: linear-gradient(to right, #e8dcc5 0%, #fffbf2 20%, #fffbf2 95%, #ddd1bc 100%);
-    border-right: 1px solid rgba(0, 0, 0, 0.1);
+    background-image:
+        linear-gradient(to right, rgba(190, 170, 134, 0.55) 0%, rgba(255, 253, 244, 0) 16%, rgba(255, 253, 244, 0) 92%, rgba(170, 148, 112, 0.5) 100%),
+        var(--tex-paper);
+    background-size: 100% 100%, 420px 420px;
+    background-blend-mode: normal, multiply;
+    border-right: 1px solid rgba(0, 0, 0, 0.12);
 }
 
 .right-page {
     border-radius: 0 4px 4px 0;
-    background: linear-gradient(to left, #e8dcc5 0%, #fffbf2 20%, #fffbf2 95%, #ddd1bc 100%);
-    border-left: 1px solid rgba(0, 0, 0, 0.1);
+    background-image:
+        linear-gradient(to left, rgba(190, 170, 134, 0.55) 0%, rgba(255, 253, 244, 0) 16%, rgba(255, 253, 244, 0) 92%, rgba(170, 148, 112, 0.5) 100%),
+        var(--tex-paper);
+    background-size: 100% 100%, 420px 420px;
+    background-blend-mode: normal, multiply;
+    border-left: 1px solid rgba(0, 0, 0, 0.12);
 }
 
 .center-crease {
-    width: 50px;
+    width: 64px;
     height: 100%;
     background: linear-gradient(to right,
-            rgba(0, 0, 0, 0.2),
-            rgba(0, 0, 0, 0.05) 30%,
-            rgba(0, 0, 0, 0.05) 70%,
-            rgba(0, 0, 0, 0.2));
+            rgba(0, 0, 0, 0.02),
+            rgba(60, 40, 20, 0.34) 32%,
+            rgba(0, 0, 0, 0.5) 50%,
+            rgba(60, 40, 20, 0.34) 68%,
+            rgba(0, 0, 0, 0.02));
     position: absolute;
     left: 50%;
     top: 0;
@@ -337,69 +513,68 @@
 .page-content {
     flex: 1;
     overflow-y: auto;
+    /* La rejilla de la galería desbordaba unos píxeles y sacaba una barra
+       horizontal a lo ancho de la página */
+    overflow-x: hidden;
+    animation: page-text-in 700ms ease 420ms backwards;
 
-    /* Scrollbar styling */
     &::-webkit-scrollbar {
         width: 6px;
     }
 
     &::-webkit-scrollbar-thumb {
-        background: rgba(0, 0, 0, 0.2);
+        background: rgba(120, 90, 40, 0.45);
         border-radius: 3px;
     }
 }
 
-/* TYPOGRAPHY & ELEMENTS on Page */
+@keyframes page-text-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ----- Tipografía de las páginas ----------------------------------------- */
 .project-header {
     font-family: var(--font-header, 'Rye');
-    font-size: 3rem;
+    font-size: var(--fs-h2);
     color: var(--deep-navy);
     margin: 0;
     text-align: center;
     line-height: 1.1;
+    text-shadow: 2px 2px 0 rgba(212, 175, 55, 0.3);
 }
 
 .ornamental-divider {
-    height: 2px;
-    background: var(--prophet-gold);
-    width: 60%;
-    margin: 1.5rem auto;
-    position: relative;
-}
-
-.ornamental-divider::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: var(--vintage-cream);
-    padding: 0 10px;
-    font-family: var(--font-sub);
-    color: var(--prophet-gold);
-    font-size: 0.9rem;
+    height: 20px;
+    background: var(--orn-divider) no-repeat center / contain;
+    width: 70%;
+    margin: 1.1rem auto 1.4rem;
 }
 
 .project-subtitle {
     font-family: var(--font-sub);
-    font-size: 1.5rem;
-    color: #555;
+    font-size: var(--fs-h3);
+    color: #6B5A44;
     text-align: center;
     font-style: italic;
     margin-bottom: 2rem;
 }
 
+/* Resumen de dos frases: alineado a la izquierda, sin justificar, para que
+   no se abran huecos entre palabras en una columna estrecha */
 .project-desc {
     font-family: var(--font-main);
-    font-size: 1.2rem;
-    line-height: 1.8;
-    color: #333;
-    text-align: justify;
-    margin-bottom: 3rem;
+    font-size: var(--fs-lead);
+    line-height: 1.65;
+    color: var(--sepia-ink);
+    text-align: left;
+    text-wrap: pretty;
+    margin-bottom: 2.5rem;
 }
 
 .tech-section h4 {
     font-family: var(--font-sub);
+    font-size: var(--fs-body);
     border-bottom: 2px solid var(--deep-navy);
     display: inline-block;
     color: var(--deep-navy);
@@ -413,13 +588,21 @@
 }
 
 .tech-tags span {
-    font-family: 'Courier New', monospace;
-    background: #eee;
-    padding: 4px 8px;
+    font-family: var(--font-mono);
+    background: linear-gradient(180deg, #F6EFE0, #E2D6BE);
+    padding: 5px 10px;
     font-weight: bold;
-    color: #333;
-    border: 1px solid #ccc;
-    font-size: 0.9rem;
+    color: var(--sepia-ink);
+    border: 1px solid #C4B393;
+    border-radius: 2px;
+    font-size: var(--fs-small);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 3px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s var(--ease-spring), box-shadow 0.2s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
 }
 
 .action-buttons {
@@ -437,36 +620,43 @@
     font-family: var(--font-sub);
     font-weight: bold;
     text-transform: uppercase;
-    transition: all 0.2s;
+    letter-spacing: 1px;
+    transition: transform 0.22s var(--ease-spring), box-shadow 0.22s ease, background 0.22s ease;
     border: 1px solid var(--deep-navy);
 }
 
 .btn-launch {
-    background: var(--patriot-red);
-    color: white;
+    background: linear-gradient(180deg, var(--red-bright), var(--patriot-red));
+    color: #fff;
     border-color: var(--patriot-red);
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.2);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25);
 }
 
 .btn-schematics {
     background: transparent;
     color: var(--deep-navy);
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.1);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.14);
 }
 
 .btn-launch:hover,
 .btn-schematics:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.25);
+    transform: translate(-3px, -3px);
+    box-shadow: 7px 7px 0 rgba(0, 0, 0, 0.28);
 }
 
-/* RIGHT PAGE - GALLERY */
+.btn-launch:active,
+.btn-schematics:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ----- Galería ----------------------------------------------------------- */
 .gallery-title {
     font-family: var(--font-header);
     color: var(--deep-navy);
-    font-size: 2rem;
+    font-size: var(--fs-h2);
     text-align: center;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid rgba(120, 90, 40, 0.35);
     padding-bottom: 1rem;
     margin-bottom: 2rem;
 }
@@ -474,19 +664,61 @@
 .gallery-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
+    gap: 1.2rem;
 }
 
 .gallery-item {
-    border: 5px solid white;
-    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+    position: relative;
+    border: 6px solid #FFFDF6;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
     transform: rotate(2deg);
-    /* Vintage photo look */
-    transition: transform 0.3s;
+    transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease;
     aspect-ratio: 16 / 9;
-    background: #e0d5bf;
-    /* Passe-partout: same frame for every photo, whatever its proportions */
+    /* Passe-partout: el mismo marco para cada foto, sea cual sea su proporción */
+    background: #E0D5BF;
     overflow: hidden;
+    cursor: pointer;
+
+    /* Cantoneras de álbum */
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        width: 15px;
+        height: 15px;
+        background: linear-gradient(135deg, rgba(58, 43, 28, 0.85), rgba(58, 43, 28, 0.35));
+        z-index: 3;
+        pointer-events: none;
+    }
+
+    &::before {
+        top: 0;
+        left: 0;
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+
+    &::after {
+        bottom: 0;
+        right: 0;
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    }
+}
+
+.gallery-source {
+    margin-top: 1.4rem;
+    text-align: center;
+    font-family: var(--font-sub);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.5px;
+    color: #8A7660;
+}
+
+.no-images {
+    margin-top: 2rem;
+    text-align: center;
+    font-family: var(--font-sub);
+    font-style: italic;
+    color: #8A7660;
 }
 
 .gallery-item:nth-child(even) {
@@ -494,7 +726,8 @@
 }
 
 .gallery-item:hover {
-    transform: scale(1.05) rotate(0) !important;
+    transform: scale(1.06) rotate(0) !important;
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
     z-index: 5;
 }
 
@@ -504,10 +737,14 @@
     object-fit: contain;
     display: block;
     filter: sepia(0.3) contrast(1.1);
-    /* Old photo filter */
+    transition: filter 0.35s ease;
 }
 
-/* Responsive */
+.gallery-item:hover img {
+    filter: sepia(0.05) contrast(1.05);
+}
+
+/* ----- Adaptación -------------------------------------------------------- */
 @media (max-width: 900px) {
     .book-spine-wrapper.is-inspected {
         width: 100vw;
@@ -519,7 +756,7 @@
     .book-cover-open {
         flex-direction: column;
         overflow-y: auto;
-        padding: 5px;
+        padding: 6px;
     }
 
     .page {
@@ -530,7 +767,9 @@
 
     .left-page,
     .right-page {
-        background: var(--vintage-cream);
+        background-image: var(--tex-paper);
+        background-size: 420px 420px;
+        background-blend-mode: multiply;
     }
 
     .center-crease {
@@ -538,37 +777,38 @@
     }
 }
 
-/* IMAGE VIEWER MODAL */
+/* ----- Visor de imagen --------------------------------------------------- */
 .image-viewer-backdrop {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.95);
+    inset: 0;
+    background: rgba(6, 4, 2, 0.96);
     z-index: 3000;
-    /* Higher than book */
     display: flex;
     justify-content: center;
     align-items: center;
-    backdrop-filter: blur(10px);
     animation: fadeIn 0.3s ease;
 }
 
 .image-viewer-content {
     max-width: 90vw;
     max-height: 90vh;
+    margin: 0;
+    background: #FFFDF6;
+    display: flex;
+    flex-direction: column;
     position: relative;
-    box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
-    border: 5px solid white;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(212, 175, 55, 0.35);
+    border: 6px solid #FFFDF6;
     transform: rotate(-1deg);
-    transition: transform 0.3s ease;
+    transition: transform 0.35s var(--ease-spring);
+    animation: viewer-in 420ms var(--ease-out-expo) backwards;
 
     img {
         max-width: 100%;
-        max-height: 90vh;
+        /* Deja sitio al pie de foto */
+        max-height: calc(90vh - 4.5rem);
+        object-fit: contain;
         display: block;
-        /* Less vintage filter for full view, or keep it? Let's keep it clear */
     }
 
     &:hover {
@@ -576,13 +816,30 @@
     }
 }
 
+.viewer-caption {
+    max-width: min(70ch, 86vw);
+    align-self: center;
+    padding: 0.7rem 1rem 0.5rem;
+    font-family: var(--font-main);
+    font-style: italic;
+    font-size: var(--fs-body);
+    line-height: 1.4;
+    color: var(--sepia-ink);
+    text-align: center;
+}
+
+@keyframes viewer-in {
+    from { opacity: 0; transform: rotate(-1deg) scale(0.92); }
+    to { opacity: 1; transform: rotate(-1deg) scale(1); }
+}
+
 .close-viewer-btn {
     position: absolute;
     top: 20px;
     right: 20px;
     background: transparent;
-    border: 2px solid rgba(255, 255, 255, 0.5);
-    color: white;
+    border: 2px solid rgba(243, 222, 148, 0.5);
+    color: var(--vintage-cream);
     font-size: 3rem;
     width: 60px;
     height: 60px;
@@ -593,12 +850,13 @@
     align-items: center;
     line-height: 1;
     z-index: 3001;
-    transition: all 0.2s;
+    transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
 
     &:hover {
-        background: rgba(255, 255, 255, 0.1);
-        border-color: white;
-        transform: scale(1.1);
+        background: rgba(212, 175, 55, 0.14);
+        border-color: var(--gold-light);
+        color: var(--gold-light);
+        transform: scale(1.12) rotate(90deg);
     }
 }
 
@@ -608,12 +866,12 @@
     transform: translateY(-50%);
     background: transparent;
     border: none;
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(253, 245, 230, 0.7);
     font-size: 4rem;
     cursor: pointer;
     z-index: 3001;
     padding: 20px;
-    transition: all 0.2s;
+    transition: color 0.22s ease, transform 0.22s ease, text-shadow 0.22s ease;
     user-select: none;
     display: flex;
     justify-content: center;
@@ -622,10 +880,11 @@
     height: 80px;
 
     &:hover {
-        color: white;
-        transform: translateY(-50%) scale(1.1);
+        color: var(--gold-light);
+        transform: translateY(-50%) scale(1.18);
+        text-shadow: var(--glow-gold);
     }
-    
+
     @media (max-width: 768px) {
         font-size: 3rem;
         padding: 10px;
@@ -634,7 +893,7 @@
 
 .prev-btn {
     left: 20px;
-    
+
     @media (max-width: 768px) {
         left: 5px;
     }
@@ -642,7 +901,7 @@
 
 .next-btn {
     right: 20px;
-    
+
     @media (max-width: 768px) {
         right: 5px;
     }

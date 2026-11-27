@@ -1,8 +1,14 @@
+/* ============================================================
+   COLUMBIA — Hoja de estilos global
+   Paleta, texturas vectoriales, movimiento y capas de ambiente.
+   ============================================================ */
+
 html {
     scroll-behavior: smooth;
 }
 
 :root {
+    /* --- Paleta base --- */
     --columbia-blue: #7CB9E8;
     --columbia-cloud: #F0F8FF;
     --prophet-gold: #D4AF37;
@@ -11,19 +17,78 @@ html {
     --deep-navy: #002147;
     --brass: #B5A642;
 
+    /* --- Tonos derivados --- */
+    --gold-light: #F3DE94;
+    --gold-deep: #8A6E12;
+    --navy-ink: #001226;
+    --navy-soft: #0A2D55;
+    --red-bright: #A32020;
+    --wood-dark: #2A1912;
+    --wood-mid: #4A2F22;
+    --wood-light: #70492F;
+    --sepia-ink: #3A2B1C;
+
+    /* --- Texturas ---
+       Las procedurales se hornean a WebP desde design/textures/*.svg con
+       `npm run bake:textures`. Un feTurbulence se recalcula en cada pintado
+       y Angular recrea la sección en cada navegación: eran tirones de hasta
+       375 ms por transición. Las opacas se aplican con modo de mezcla:
+         papel  -> multiply (horneado sobre blanco)
+         madera -> overlay  (horneado sobre gris medio)
+         cuero, metal, lino -> soft-light u overlay (mapas de gris)
+       Damasco, esquinas y filetes son vectoriales puros: siguen en SVG. */
+    --tex-wood: url('/textures/wood-grain.webp');
+    --tex-paper: url('/textures/aged-paper.webp');
+    --tex-leather: url('/textures/leather.webp');
+    --tex-metal: url('/textures/brushed-metal.webp');
+    --tex-linen: url('/textures/linen.webp');
+    --tex-grain: url('/textures/film-grain.webp');
+    --tex-clouds: url('/textures/clouds.webp');
+    --tex-damask: url('/textures/damask.svg');
+    --orn-corner: url('/textures/deco-corner.svg');
+    --orn-divider: url('/textures/divider.svg');
+
+    /* --- Escala tipográfica ---
+       Una sola escala para todo el sitio, fluida entre móvil y escritorio.
+       Quedan fuera los tamaños que dependen del espacio y no de la jerarquía:
+       menú, lomos de libro, nombres bajo los frascos, firma e iconos. */
+    --fs-display: clamp(2rem, 1.1rem + 2.8vw, 3.25rem);   /* título de sección */
+    --fs-h2: clamp(1.6rem, 1.25rem + 1.2vw, 2.4rem);      /* título dentro de un panel */
+    --fs-h3: clamp(1.15rem, 1rem + 0.45vw, 1.45rem);      /* cargos, subtítulos */
+    --fs-lead: clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem);   /* párrafo principal */
+    --fs-body: clamp(0.95rem, 0.9rem + 0.15vw, 1.05rem);  /* texto corrido */
+    --fs-small: 0.875rem;                                  /* fechas, metadatos */
+    --fs-label: clamp(0.75rem, 0.7rem + 0.2vw, 0.9rem);   /* rótulos en mayúsculas */
+    --fs-xs: 0.75rem;                                      /* notas */
+
+    /* --- Tipografías --- */
     --font-main: 'Playfair Display', serif;
     --font-header: 'Rye', serif;
     --font-sub: 'Cinzel', serif;
+    --font-mono: 'Courier New', ui-monospace, monospace;
 
-    /* Alto real del header y del footer fijo: las secciones reservan este espacio */
+    /* --- Movimiento --- */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-soft: cubic-bezier(0.35, 0, 0.25, 1);
+    --dur-fast: 180ms;
+    --dur-base: 380ms;
+    --dur-slow: 760ms;
+
+    /* --- Profundidad --- */
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.6);
+    --shadow-xl: 0 46px 110px rgba(0, 0, 0, 0.78);
+    --glow-gold: 0 0 18px rgba(212, 175, 55, 0.45);
+
+    /* Alto real del header fijo: las secciones reservan este espacio */
     --header-height: 85px;
-    --footer-height: 47px;
 }
 
 @media (max-width: 768px) {
     :root {
         --header-height: 67px;
-        --footer-height: 0px;
     }
 }
 
@@ -42,17 +107,126 @@ body {
     background-color: var(--columbia-blue);
     color: var(--deep-navy);
     overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
 }
 
+/* ------------------------------------------------------------
+   Capa de ambiente: grano de película sobre toda la app.
+   Unifica las secciones y les quita el aspecto de CSS plano.
+
+   soft-light y no overlay: sobre los fondos oscuros de Proyectos,
+   Tecnologías y Experiencia, overlay aclara y se lleva por delante
+   el contraste; soft-light solo modula. La viñeta tampoco va aquí,
+   cada sección pone la suya y se sumaban.
+   ------------------------------------------------------------ */
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    pointer-events: none;
+    background-image: var(--tex-grain);
+    background-size: 220px 220px;
+    mix-blend-mode: soft-light;
+    opacity: 0.5;
+}
+
+/* ------------------------------------------------------------
+   Utilidades compartidas
+   ------------------------------------------------------------ */
+
+/* Filete ornamental reutilizable */
+.ornament-rule {
+    height: 20px;
+    width: min(260px, 70%);
+    margin: 1rem auto;
+    background: var(--orn-divider) no-repeat center / contain;
+}
+
+/* Entrada por scroll: la directiva appReveal conmuta .is-revealed */
+.reveal {
+    opacity: 0;
+    transition:
+        opacity var(--dur-slow) var(--ease-out-expo),
+        transform var(--dur-slow) var(--ease-out-expo);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+}
+
+.reveal--up { transform: translateY(44px); }
+.reveal--down { transform: translateY(-44px); }
+.reveal--left { transform: translateX(-72px); }
+.reveal--right { transform: translateX(72px); }
+.reveal--zoom { transform: scale(0.9); }
+.reveal--tilt { transform: translateY(36px) rotate(-2.5deg) scale(0.96); }
+
+.reveal.is-revealed {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+}
+
+/* ------------------------------------------------------------
+   Barra de desplazamiento de latón
+   ------------------------------------------------------------ */
 ::-webkit-scrollbar {
-    width: 10px;
+    width: 9px;
+    height: 9px;
 }
 
+/* Carril translúcido: la barra no compite con el fondo de cada sección */
 ::-webkit-scrollbar-track {
-    background: var(--vintage-cream);
+    background: rgba(0, 0, 0, 0.18);
 }
 
 ::-webkit-scrollbar-thumb {
-    background: var(--prophet-gold);
-    border: 1px solid var(--patriot-red);
+    background:
+        linear-gradient(90deg, var(--gold-deep), var(--prophet-gold) 48%, var(--gold-deep));
+    border-radius: 5px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background:
+        linear-gradient(90deg, var(--prophet-gold), var(--gold-light) 50%, var(--prophet-gold));
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+* {
+    scrollbar-color: var(--gold-deep) rgba(0, 0, 0, 0.18);
+    scrollbar-width: thin;
+}
+
+::selection {
+    background: rgba(212, 175, 55, 0.45);
+    color: var(--navy-ink);
+}
+
+/* ------------------------------------------------------------
+   Movimiento reducido.
+   .profile-img queda fuera a propósito: la distorsión de Ramirez
+   se conserva exactamente igual para todo el mundo.
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+
+    *:not(.profile-img),
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+    }
 }

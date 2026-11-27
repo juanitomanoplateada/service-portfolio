@@ -1,56 +1,49 @@
 <section class="skills-section">
     <div class="content-wrapper">
-        <h1 class="section-title">Habilidades</h1>
 
-        <div class="navigation-controls">
-            <button class="nav-btn prev" [class.hidden]="!hasPrev" (click)="prevCategory()">&#10094;</button>
-            <button class="nav-btn next" [class.hidden]="!hasNext" (click)="nextCategory()">&#10095;</button>
-        </div>
+        <!-- Marquesina de feria: el título entre bombillas que se alternan -->
+        <header class="marquee">
+            <span class="bulbs odd" aria-hidden="true"></span>
+            <span class="bulbs even" aria-hidden="true"></span>
+            <h1 class="marquee-title">Stack tecnológico</h1>
+        </header>
+        <p class="tagline">Lenguajes, frameworks y plataformas con los que desarrollo</p>
 
-        <div class="animation-stage" [@slideInOut]="selectedCategoryIndex">
-            @for (cat of categories; track cat.name; let idx = $index) {
-            @if (idx === selectedCategoryIndex) {
-            <div class="category-panel">
+        <!-- Vitrina: un compartimento por categoría, un frasco por tecnología -->
+        <div class="cabinet">
+            @for (tier of tiers; track $index) {
+            <div class="tier">
+            @for (group of tier; track group.name) {
+            <section class="compartment" [style.--n]="group.skills.length" [attr.aria-label]="group.name">
+                <h2 class="plate">{{ group.name }}</h2>
 
-                <h3 class="list-title">{{ cat.name }}</h3>
-
-                <div class="skills-list-panel">
-                    <ul class="skills-list">
-                        @for (skill of cat.skills; track skill.name) {
-                        <li>
-                            {{ skill.name }}
-                        </li>
-                        }
-                    </ul>
-                </div>
-
-                <div class="gears-container">
-                    @for (skill of cat.skills; track skill.name; let i = $index) {
-                    @if (skill.group === 'java-spring') {
-                    <div class="gear" [ngClass]="getSkillClass(skill.name) + ' expert'">
-                        <div class="gear-icon-wrapper">
-                            <img [src]="skill.iconUrl" [alt]="skill.name" class="gear-icon">
-                        </div>
-                    </div>
-                    } @else if (skill.group === 'frontend-core') {
-                    <div class="gear" [ngClass]="getSkillClass(skill.name) + ' expert'">
-                        <div class="gear-icon-wrapper">
-                            <img [src]="skill.iconUrl" [alt]="skill.name" class="gear-icon">
-                        </div>
-                    </div>
-                    } @else if (!skill.group) {
-                    <div class="gear"
-                        [ngClass]="getSkillClass(skill.name) + ' ' + (skill.level || (i % 3 === 0 ? 'large' : (i % 3 === 1 ? 'medium' : 'small')))">
-                        <div class="gear-icon-wrapper">
-                            <img [src]="skill.iconUrl" [alt]="skill.name" class="gear-icon">
-                        </div>
-                    </div>
+                <ul class="shelf">
+                    @for (skill of group.skills; track skill.name; let i = $index) {
+                    <li class="vigor" [style.--liquid]="skill.color" [style.--i]="order(group, i)">
+                        <span class="glow" aria-hidden="true"></span>
+                        <span class="bottle" aria-hidden="true">
+                            <span class="cork"></span>
+                            <span class="neck"></span>
+                            <span class="body">
+                                <span class="liquid"></span>
+                                <span class="shade"></span>
+                                <span class="bubble b1"></span>
+                                <span class="bubble b2"></span>
+                                <span class="bubble b3"></span>
+                                <img class="emblem" [class.wide]="skill.wide" [src]="skill.icon" alt="">
+                                <span class="glint"></span>
+                            </span>
+                        </span>
+                        <span class="ledge" aria-hidden="true"></span>
+                        <span class="name">{{ skill.name }}</span>
+                    </li>
                     }
-                    }
-                </div>
+                </ul>
+            </section>
+            }
             </div>
             }
-            }
         </div>
+
     </div>
 </section>
