@@ -1,83 +1,138 @@
-# Portafolio de Servicios
+# Portafolio de servicios
 
-Una aplicación de Portafolio de Servicios interactiva y profesional construida con **Angular**. Este proyecto muestra habilidades, experiencia y proyectos de una manera moderna, responsiva y visualmente atractiva.
+Portafolio de **Edwin Steven Niño Torres**, Ingeniero de Sistemas y Computación (UPTC) y desarrollador full stack. Es una aplicación en **Angular 21** con la estética art déco de Columbia: papel envejecido, latón, madera y cielos. En una sola página muestra los proyectos, las competencias, la trayectoria profesional y los datos de contacto.
 
 [![Demo en Vercel](https://img.shields.io/badge/demo-vercel-%23000000?style=for-the-badge&logo=vercel&logoColor=white)](https://edwinnino-service-portfolio.vercel.app/)
 
-## Demo en Vivo
+## Demo en vivo
 
-Se puede ver el despliegue en vivo en la siguiente URL:
 [https://edwinnino-service-portfolio.vercel.app/](https://edwinnino-service-portfolio.vercel.app/)
 
-## Características
+## Secciones
 
-- **Inicio**: Página de bienvenida con una breve introducción.
-- **Experiencia**: Implementación de línea de tiempo o lista de experiencia profesional.
-- **Proyectos**: Exhibición de proyectos anteriores, incluyendo "RAAADIO".
-- **Habilidades**: Representación visual de habilidades técnicas y competencias.
-- **Contacto**: Formulario de contacto o información para posibles consultas.
-- **Diseño Responsivo**: Optimizado para varios tamaños de pantalla (móvil, tableta, escritorio).
-- **Tematización**: Estilos personalizados utilizando SCSS.
+- **Inicio**: presentación con retrato enmarcado y firma. El retrato tiene la «distorsión de Ramirez»: cada pocos segundos parpadea con filtros y deformaciones al azar.
+- **Mis Proyectos**: una estantería con un tomo por proyecto. Cada libro abierto trae un resumen, las tecnologías, los enlaces al sitio y al repositorio, y una galería de capturas con visor; en el móvil se pasa de captura deslizando el dedo. La galería se lee del README de cada repositorio en GitHub, con sus imágenes, en su orden y con su texto alternativo. Si GitHub no responde, o el repositorio es privado (GELI), se usa la galería que viene en el código.
+- **Competencias**: una vitrina de frascos, uno por tecnología, agrupados por categoría.
+- **Trayectoria**: una línea de tiempo con cada puesto. El detalle se despliega, y la duración se calcula a partir de las fechas, así que «actualidad» nunca queda desfasada.
+- **Contacto**: enlaces a LinkedIn, GitHub y correo.
 
-## Stack Tecnológico
+## Rendimiento y móvil
 
-- **Framework**: [Angular](https://angular.io/) (v21.1.4)
-- **Lenguaje**: [TypeScript](https://www.typescriptlang.org/)
-- **Estilos**: SCSS / CSS
-- **Herramienta de Construcción**: Angular CLI
-- **Gestor de Paquetes**: npm
+El sitio está pensado para ir fluido en un teléfono de gama media:
+
+- **Transiciones entre secciones** con la View Transitions API: el navegador anima una foto de cada página en la GPU, sin repintar. Donde no hay soporte, el cambio es directo.
+- **Scroll de la página entera** (no de cada sección), con alturas en `svh`. Así la barra del navegador móvil se esconde y no tapa el final de las secciones.
+- **Sin efectos caros en el móvil**: la capa de grano con `mix-blend-mode` solo se activa en escritorio con ratón. Las nubes, la lámpara y el hueco del ascensor se quedan quietos en pantallas táctiles, y las entradas animan solo `transform` y `opacity`.
+- **Carga diferida**: Inicio viene en el paquete inicial y el resto de secciones se precargan en segundo plano.
+- **Imágenes en WebP** al tamaño en que se muestran, y **fuentes servidas desde el propio sitio** (paquetes `@fontsource`), sin peticiones a Google Fonts.
+- **Header para el móvil**: muestra el nombre y un menú que cae debajo de la barra, y se esconde al bajar.
+- **Movimiento reducido**: se respeta `prefers-reduced-motion`.
+
+## Stack tecnológico
+
+| | |
+|---|---|
+| Framework | [Angular](https://angular.dev/) 21: componentes standalone, signals y sin zone.js |
+| Lenguaje | [TypeScript](https://www.typescriptlang.org/) 5.9 |
+| Estilos | SCSS, con texturas horneadas a WebP |
+| Fuentes | Cinzel, Playfair Display, Rye y Mrs Saint Delafield (`@fontsource`) |
+| Pruebas | [Vitest](https://vitest.dev/) con jsdom, y cobertura con `@vitest/coverage-v8` |
+| Calidad | ESLint (`angular-eslint`) y SonarQube |
+| Despliegue | Vercel |
+
+## Requisitos
+
+- Node.js 20.19+, 22.12+ o 24+
+- npm
+- Google Chrome o Microsoft Edge, solo para regenerar texturas e imágenes (ver más abajo)
 
 ## Instalación
 
-1.  **Clonar el repositorio:**
-    ```bash
-    git clone <repository-url>
-    cd service-portfolio
-    ```
+```bash
+git clone https://github.com/juanitomanoplateada/service-portfolio.git
+cd service-portfolio
+npm install
+```
 
-2.  **Instalar dependencias:**
-    ```bash
-    npm install
-    ```
+## Scripts
 
-## Uso
+| Comando | Qué hace |
+|---|---|
+| `npm start` | Servidor de desarrollo en `http://localhost:4200/`, con recarga automática |
+| `npm run build` | Compilación de producción en `dist/service-portfolio/` |
+| `npm run watch` | Compilación de desarrollo que se repite al guardar |
+| `npm test` | Pruebas unitarias con Vitest |
+| `npm run test:coverage` | Pruebas con informe de cobertura en `coverage/service-portfolio/` |
+| `npm run lint` | ESLint sobre el código y las plantillas |
+| `npm run sonar` | Pruebas con cobertura y, después, análisis de SonarQube |
+| `npm run sonar:scan` | Solo el análisis de SonarQube, con la cobertura ya generada |
+| `npm run bake:textures` | Hornea las texturas de `design/textures/*.svg` a WebP en `public/textures/` |
+| `npm run optimize:images` | Convierte las imágenes de `design/images/` a WebP en `public/` |
 
-### Servidor de Desarrollo
+### Probarlo en el teléfono
 
-Ejecuta `ng serve` para un servidor de desarrollo. Navega a `http://localhost:4200/`. La aplicación se recargará automáticamente si cambias cualquiera de los archivos fuente.
+Con el teléfono en la misma red wifi que el equipo:
 
 ```bash
-npm start
+npm start -- --host 0.0.0.0
 ```
 
-### Construcción
+Después abre `http://<IP-del-equipo>:4200` en el teléfono.
 
-Ejecuta `ng build` para construir el proyecto. Los artefactos de construcción se almacenarán en el directorio `dist/`.
+## Calidad con SonarQube
 
-```bash
-npm run build
+El análisis se hace contra un SonarQube local (por ejemplo en Docker, en `http://localhost:9000`). La configuración está en `sonar-project.properties`, en la raíz. **Ese archivo no se versiona** (está en `.gitignore`) porque lleva el token de análisis. Para crearlo en otro equipo:
+
+```properties
+sonar.projectKey=service-portfolio
+sonar.projectName=service-portfolio
+sonar.host.url=http://localhost:9000
+sonar.token=<token de análisis, de tipo sqa_>
+sonar.sourceEncoding=UTF-8
+sonar.sources=src
+sonar.tests=src
+sonar.test.inclusions=**/*.spec.ts
+sonar.exclusions=**/*.spec.ts
+sonar.coverage.exclusions=src/main.ts
+sonar.javascript.lcov.reportPaths=coverage/service-portfolio/lcov.info
 ```
 
-### Ejecutar Pruebas
+Después ejecuta `npm run sonar`.
 
-Ejecuta `ng test` para ejecutar las pruebas unitarias a través de [Vitest](https://vitest.dev/).
+## Recursos gráficos
 
-```bash
-npm test
+Las fuentes editables viven en `design/`, y lo que se publica, ya convertido, en `public/`:
+
+- **Texturas** (`design/textures/*.svg`): papel, madera, cuero, metal, lino, grano y nubes, generadas con filtros SVG. Un `feTurbulence` se recalcula en cada pintado, por eso se hornean a WebP con `npm run bake:textures`.
+- **Imágenes** (`design/images/`): el retrato y las capturas de GELI. `npm run optimize:images` las reduce al tamaño en que se muestran y las pasa a WebP; también genera el favicon y el icono de inicio de iOS.
+
+Los dos scripts rasterizan con Chrome sin interfaz. Si no lo encuentran, indica la ruta con la variable `CHROME_PATH`.
+
+## Estructura del proyecto
+
 ```
-
-## Estructura del Proyecto
-
-```
+design/
+├── images/                 # Originales del retrato y de las capturas de GELI
+└── textures/               # Texturas fuente en SVG
+public/                     # Lo que se sirve tal cual: texturas, iconos, imágenes
+scripts/
+├── bake-textures.mjs       # SVG -> WebP (texturas)
+└── optimize-images.mjs     # PNG -> WebP (retrato, capturas, iconos)
 src/
 ├── app/
-│   ├── features/       # Módulos de funcionalidad (Inicio, Proyectos, Habilidades, etc.)
-│   ├── layout/         # Componentes de diseño (Encabezado, Pie de página, Diseño Principal)
-│   ├── app.routes.ts   # Configuración de rutas de la aplicación
-│   └── ...
-├── assets/             # Activos estáticos (imágenes, iconos, etc.)
-├── styles.scss         # Estilos globales
-└── main.ts             # Punto de entrada de la aplicación
+│   ├── features/           # Secciones: home, projects, skills, experience, contact
+│   ├── layout/             # Header y diseño principal
+│   ├── shared/
+│   │   ├── components/     # Estantería de proyectos (book-shelf)
+│   │   ├── directives/     # appReveal: entradas al hacer scroll
+│   │   ├── models/         # Tipos de proyecto y galería
+│   │   ├── services/       # Lectura de galerías desde los README de GitHub
+│   │   └── utils/          # Extracción de capturas de un README
+│   ├── app.config.ts       # Router: transiciones, scroll y precarga
+│   └── app.routes.ts       # Rutas, con carga diferida
+├── index.html
+├── main.ts
+└── styles.scss             # Paleta, tipografía, transiciones y utilidades globales
 ```
 
 <div align="center">

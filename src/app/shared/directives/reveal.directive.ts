@@ -7,6 +7,7 @@ import {
     OnInit,
     PLATFORM_ID,
     Renderer2,
+    RendererStyleFlags2,
     inject,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
@@ -51,7 +52,9 @@ export class RevealDirective implements OnInit, AfterViewInit, OnDestroy {
         this.renderer.addClass(node, 'reveal');
         this.renderer.addClass(node, `reveal--${this.variant || 'up'}`);
         if (this.revealDelay) {
-            this.renderer.setStyle(node, '--reveal-delay', `${this.revealDelay}ms`);
+            // DashCase: sin la marca, Renderer2 asigna style['--reveal-delay'],
+            // que el navegador ignora, y el escalonado no llegaba a aplicarse
+            this.renderer.setStyle(node, '--reveal-delay', `${this.revealDelay}ms`, RendererStyleFlags2.DashCase);
         }
     }
 

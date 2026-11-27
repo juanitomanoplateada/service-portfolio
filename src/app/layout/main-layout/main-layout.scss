@@ -1,12 +1,7 @@
+/* La página entera hace scroll: cada sección ocupa al menos la pantalla y
+   crece con su contenido. Antes cada sección era su propio contenedor de
+   scroll de 100vh y, en el móvil, el final quedaba tapado por la barra del
+   navegador, que además nunca se escondía. */
 main {
-    position: static;
-    z-index: auto;
-    transform: none;
-    filter: none;
-    perspective: none;
-    will-change: auto;
-    contain: none;
-    isolation: auto;
-    min-height: 100vh;
-    overflow: hidden;
+    display: block;
 }

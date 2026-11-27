@@ -66,6 +66,21 @@ Texto intermedio.
     it('devuelve una lista vacía si el README no muestra capturas', () => {
         expect(extractScreenshots('# Proyecto\n\nSin imágenes.', src)).toEqual([]);
     });
+
+    it('lee ![]() con título, con la ruta entre <> y con paréntesis dentro del título', () => {
+        const md = `
+![Con título](docs/screenshots/titulo.png "Un título")
+![Entre ángulos](<docs/screenshots/angulos.png>)
+![Paréntesis](docs/screenshots/parentesis.png 'Pantalla (compacta)')
+![](docs/screenshots/sin-alt.png)`;
+
+        expect(extractScreenshots(md, src)).toEqual([
+            { src: raw('docs/screenshots/titulo.png'), caption: 'Con título' },
+            { src: raw('docs/screenshots/angulos.png'), caption: 'Entre ángulos' },
+            { src: raw('docs/screenshots/parentesis.png'), caption: 'Paréntesis' },
+            { src: raw('docs/screenshots/sin-alt.png'), caption: 'Sin alt' },
+        ]);
+    });
 });
 
 describe('buildGallery', () => {

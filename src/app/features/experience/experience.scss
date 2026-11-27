@@ -1,16 +1,16 @@
 :host {
     display: block;
-    height: 100%;
     width: 100%;
 }
 
+/* La página entera hace scroll (antes, un contenedor interno de 100vh) */
 .experience-section {
-    height: 100vh;
+    min-height: var(--screen-h);
     width: 100%;
     padding-top: calc(var(--header-height) + 2rem);
-    box-sizing: border-box;
     position: relative;
     overflow: hidden;
+    overflow: clip;
     background-color: var(--deep-navy);
     background-image:
         radial-gradient(ellipse 70% 45% at 50% -5%, rgba(124, 185, 232, 0.16), transparent 70%),
@@ -28,16 +28,17 @@
     background-blend-mode: normal, normal, normal, normal, normal, soft-light, normal;
     display: flex;
     justify-content: center;
-    align-items: center;
 }
 
+/* El hueco del ascensor se queda fijo y las planchas pasan por detrás al
+   hacer scroll: el visitante «baja» por los pisos */
 .elevator-shaft {
-    position: absolute;
+    position: fixed;
     top: 0;
+    bottom: 0;
     left: 50%;
     transform: translateX(-50%);
     width: 200px;
-    height: 100%;
     z-index: 1;
     pointer-events: none;
 
@@ -94,17 +95,12 @@
 .content-wrapper {
     width: 100%;
     max-width: 1200px;
-    height: 100%;
     position: relative;
     z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-top: 0rem;
-    /* El ascensor es el fondo; los pisos se recorren aquí dentro */
-    overflow-y: auto;
-    min-height: 0;
-    padding-bottom: 3rem;
+    padding: 0 1rem 4rem;
 }
 
 .section-title {
@@ -124,7 +120,7 @@
     background-clip: text;
     color: transparent;
     filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
-    animation: title-in 800ms var(--ease-out-expo) both;
+    animation: title-in 800ms var(--ease-out-expo) backwards;
 
     &::after {
         content: "";
@@ -214,7 +210,7 @@
     box-shadow:
         inset 0 2px 6px rgba(0, 0, 0, 0.8),
         0 0 18px rgba(212, 175, 55, 0.45);
-    animation: node-pop 620ms var(--ease-spring) both;
+    animation: node-pop 620ms var(--ease-spring) backwards;
 
     .floor-indicator {
         font-family: var(--font-header);
@@ -255,15 +251,18 @@
     transition: transform 0.35s var(--ease-spring), box-shadow 0.35s ease, border-color 0.35s ease;
 
     /* Antes: scale(1.05) !important, que borraba el desplazamiento lateral y
-       hacía saltar la tarjeta 60 px. Ahora conserva su lado y solo se eleva. */
-    &:hover {
-        transform: translateX(var(--shift, 0px)) translateY(-4px);
-        border-color: var(--gold-light);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.2),
-            0 0 26px rgba(212, 175, 55, 0.3),
-            14px 16px 38px rgba(0, 0, 0, 0.7);
-        z-index: 10;
+       hacía saltar la tarjeta 60 px. Ahora conserva su lado y solo se eleva.
+       Solo con cursor: en táctil el :hover se quedaba pegado. */
+    @media (hover: hover) {
+        &:hover {
+            transform: translateX(var(--shift, 0px)) translateY(-4px);
+            border-color: var(--gold-light);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 0 26px rgba(212, 175, 55, 0.3),
+                14px 16px 38px rgba(0, 0, 0, 0.7);
+            z-index: 10;
+        }
     }
 }
 
@@ -469,70 +468,101 @@
     right: 6px;
 }
 
+/* ----- Móvil ------------------------------------------------------------
+   Una sola columna: el riel a la izquierda y las tarjetas a lo ancho. */
 @media (max-width: 768px) {
     .experience-section {
-        height: 100vh;
-        overflow-y: auto;
         display: block;
-        padding-top: calc(var(--header-height) + 1rem);
+        padding-top: calc(var(--header-height) + 1.5rem);
+    }
+
+    /* El hueco central queda tapado por las tarjetas: sin él, y sin su
+       animación en bucle */
+    .elevator-shaft {
+        display: none;
     }
 
     .content-wrapper {
-        padding-left: 0;
-        padding-top: 1rem;
         display: block;
-        padding-bottom: 4rem;
-        height: auto;
-        overflow: visible;
+        padding: 0 0.85rem 3rem;
     }
 
     .section-title {
-        margin-bottom: 2.5rem;
-        text-align: center;
+        font-size: clamp(1.75rem, 7.8vw, 2.3rem);
+        margin-bottom: 2rem;
+        letter-spacing: 1px;
         width: 100%;
     }
 
     .timeline-container {
         width: 100%;
-        padding: 0 1rem;
-        box-sizing: border-box;
+        gap: 1.75rem;
     }
 
     .timeline-line {
-        left: 30px;
+        left: 19px;
+        width: 5px;
         transform: none;
-        top: 0;
-        bottom: 0;
+        top: 8px;
+        bottom: 8px;
+    }
+
+    @keyframes rail-draw {
+        from { transform: scaleY(0); opacity: 0; }
+        to { transform: scaleY(1); opacity: 1; }
     }
 
     .experience-item {
         flex-direction: column;
-        margin-bottom: 3rem;
         width: 100%;
-        align-items: flex-start;
-        padding-left: 60px;
-        box-sizing: border-box;
+        align-items: stretch;
+        padding-left: 48px;
 
         &.left .experience-card,
         &.right .experience-card {
             margin: 0;
-            transform: none !important;
+            transform: none;
             width: 100%;
             max-width: 100%;
         }
     }
 
     .timeline-node {
-        left: 30px;
-        transform: translateX(-50%);
-        top: 0;
+        left: 21px;
+        top: 6px;
+        width: 40px;
+        height: 40px;
+        border-width: 3px;
+
+        .floor-indicator {
+            font-size: 1.1rem;
+        }
     }
 
     .experience-card {
         width: 100%;
+        padding: 1.15rem 1.1rem 1rem;
+        gap: 0.75rem;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            inset 0 -12px 22px rgba(0, 0, 0, 0.45),
+            6px 8px 18px rgba(0, 0, 0, 0.55);
+    }
 
-        &:hover {
-            transform: none !important;
-        }
+    .stack li {
+        padding: 0.2rem 0.5rem;
+    }
+
+    /* Área táctil cómoda para desplegar el detalle */
+    .detail summary {
+        min-height: 44px;
+        width: 100%;
+    }
+
+    .highlights li,
+    .context,
+    .result,
+    .summary {
+        text-wrap: pretty;
     }
 }

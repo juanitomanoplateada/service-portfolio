@@ -1,6 +1,10 @@
 <section class="projects-section">
     <div class="shelf-wrapper">
-        <h1 class="section-title">Desarrollos</h1>
+        <header class="section-head">
+            <h1 class="section-title">Desarrollos</h1>
+            <!-- En pantallas táctiles no hay hover que invite a tocar los lomos -->
+            <p class="shelf-hint">Toca un tomo para abrirlo</p>
+        </header>
         <app-book-shelf [books]="projects"></app-book-shelf>
     </div>
 </section>

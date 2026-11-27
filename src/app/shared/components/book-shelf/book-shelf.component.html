@@ -1,7 +1,8 @@
 <div class="library-case">
     <div class="lamp-glow" aria-hidden="true"></div>
     @if (selectedBook) {
-    <div class="backdrop" tabindex="0" (click)="closeInspection()" (keydown.enter)="closeInspection()"></div>
+    <button type="button" class="backdrop" tabindex="-1" aria-label="Cerrar el libro"
+        (click)="closeInspection()"></button>
     }
 
     <div class="bookshelf">
@@ -12,28 +13,32 @@
         @for (shelf of shelves; track shelfIndex; let shelfIndex = $index) {
         <div class="shelf-row">
             @for (book of shelf; track i; let i = $index) {
-            <div class="book-spine-wrapper" tabindex="0" [class.is-inspected]="selectedBook === book"
-                [class.is-hidden]="selectedBook && selectedBook !== book" (click)="selectBook(book)"
-                (keydown.enter)="selectBook(book)" [style.--delay]="(shelfIndex * 0.1 + i * 0.05) + 's'">
+            <div class="book-spine-wrapper" [class.is-inspected]="selectedBook === book"
+                [class.is-hidden]="selectedBook && selectedBook !== book"
+                [style.--delay]="(shelfIndex * 0.1 + i * 0.05) + 's'">
 
                 @if (selectedBook !== book) {
-                <div class="book-spine" [style.background-color]="book.spineColor" [style.color]="book.spineTextColor">
+                <button type="button" class="book-spine" [style.background-color]="book.spineColor"
+                    [style.color]="book.spineTextColor" [attr.aria-label]="'Abrir ' + book.title + ': ' + book.subtitle"
+                    (click)="selectBook(book)">
                     <span class="spine-band top" aria-hidden="true"></span>
-                    <div class="spine-text">
+                    <span class="spine-text" aria-hidden="true">
                         <span class="spine-title">{{ book.title }}</span>
-                        <div class="spine-decor" [style.background-color]="book.spineTextColor"></div>
+                        <span class="spine-decor" [style.background-color]="book.spineTextColor"></span>
                         <span class="spine-vol">VOL. {{ i + 1 }}</span>
-                    </div>
+                    </span>
                     <span class="spine-band bottom" aria-hidden="true"></span>
-                </div>
+                </button>
                 }
 
                 @if (selectedBook === book) {
-                <div class="open-book-view" (click)="$event.stopPropagation()"
-                    (keydown.enter)="$event.stopPropagation()" tabindex="0">
+                <div class="open-book-view">
+                    <!-- Fuera de .book-cover-open: en el móvil la tapa es la que hace
+                         scroll y el botón se iba con ella -->
+                    <button type="button" class="close-book-btn" aria-label="Cerrar el libro"
+                        (click)="closeInspection()">×</button>
                     <div class="book-cover-open">
                         <span class="book-ribbon" aria-hidden="true"></span>
-                        <button class="close-book-btn" (click)="closeInspection()">×</button>
 
                         <div class="page left-page">
                             <div class="page-content">
@@ -72,11 +77,11 @@
                                 @if (galleryOf(book).length > 0) {
                                 <div class="gallery-grid">
                                     @for (img of galleryOf(book); track img.src; let idx = $index) {
-                                    <div class="gallery-item" tabindex="0" role="button"
+                                    <button type="button" class="gallery-item"
                                         [attr.aria-label]="'Ampliar: ' + img.caption" [title]="img.caption"
-                                        (click)="viewImage(idx)" (keydown.enter)="viewImage(idx)">
-                                        <img [src]="img.src" [alt]="img.caption" loading="lazy" decoding="async">
-                                    </div>
+                                        (click)="viewImage(idx)">
+                                        <img [src]="img.src" alt="" loading="lazy" decoding="async" width="320" height="180">
+                                    </button>
                                     }
                                 </div>
                                 @if (book.source) {
@@ -101,20 +106,25 @@
         <div class="wood-base"></div>
 
         @if (selectedImage; as shown) {
-        <div class="image-viewer-backdrop" tabindex="0" (click)="closeImageView()" (keydown.enter)="closeImageView()">
-            <button class="close-viewer-btn" (click)="closeImageView()">×</button>
+        <div class="image-viewer-backdrop" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+            <!-- Tocar fuera de la captura la cierra; con teclado, la × o Escape -->
+            <button type="button" class="viewer-dismiss" tabindex="-1" aria-label="Cerrar la imagen"
+                (click)="closeImageView()"></button>
+            <button type="button" class="close-viewer-btn" aria-label="Cerrar la imagen"
+                (click)="closeImageView()">×</button>
 
             @if (hasPreviousImage) {
-            <button class="nav-btn prev-btn" (click)="previousImage($event)">&#10094;</button>
+            <button type="button" class="nav-btn prev-btn" aria-label="Imagen anterior"
+                (click)="previousImage()">&#10094;</button>
             }
 
             @if (hasNextImage) {
-            <button class="nav-btn next-btn" (click)="nextImage($event)">&#10095;</button>
+            <button type="button" class="nav-btn next-btn" aria-label="Imagen siguiente"
+                (click)="nextImage()">&#10095;</button>
             }
 
-            <figure class="image-viewer-content" (click)="$event.stopPropagation()"
-                (keydown.enter)="$event.stopPropagation()" tabindex="0">
-                <img [src]="shown.src" [alt]="shown.caption">
+            <figure class="image-viewer-content">
+                <img [src]="shown.src" [alt]="shown.caption" decoding="async">
                 @if (shown.caption) {
                 <figcaption class="viewer-caption">{{ shown.caption }}</figcaption>
                 }

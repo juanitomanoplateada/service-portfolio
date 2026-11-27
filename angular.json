@@ -38,6 +38,13 @@
               }
             ],
             "styles": [
+              "node_modules/@fontsource/playfair-display/latin-400.css",
+              "node_modules/@fontsource/playfair-display/latin-400-italic.css",
+              "node_modules/@fontsource/playfair-display/latin-700.css",
+              "node_modules/@fontsource/cinzel/latin-400.css",
+              "node_modules/@fontsource/cinzel/latin-700.css",
+              "node_modules/@fontsource/rye/latin-400.css",
+              "node_modules/@fontsource/mrs-saint-delafield/latin-400.css",
               "src/styles.scss"
             ]
           },
@@ -51,7 +58,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "16kB",
+                  "maximumWarning": "18kB",
                   "maximumError": "20kB"
                 }
               ],
@@ -78,7 +85,19 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "coverageInclude": [
+              "src/app/**/*.ts"
+            ],
+            "coverageExclude": [
+              "src/app/**/*.spec.ts"
+            ],
+            "coverageReporters": [
+              "lcov",
+              "text-summary"
+            ]
+          }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",

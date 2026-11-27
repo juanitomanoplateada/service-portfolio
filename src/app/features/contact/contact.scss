@@ -10,17 +10,17 @@ $deep-navy: #002147;
 $brass: #B5A642;
 
 .contact-section {
-    height: 100vh;
+    /* Al menos una pantalla; si no cabe, crece y hace scroll la página */
+    min-height: var(--screen-h);
     width: 100%;
-    /* Centrado real: reservar el header fijo arriba */
-    padding-top: var(--header-height);
-    box-sizing: border-box;
+    /* Reservar el header fijo arriba */
+    padding: var(--header-height) 0 2rem;
     display: flex;
     justify-content: center;
-    overflow-y: auto;
     /* Las capas de nubes son más anchas que la pantalla para desplazarse:
        sin esto, la sección mostraba una barra de scroll horizontal */
-    overflow-x: hidden;
+    overflow: hidden;
+    overflow: clip;
     position: relative;
     font-family: var(--font-main);
 
@@ -41,7 +41,6 @@ $brass: #B5A642;
     pointer-events: none;
     background-image: var(--tex-clouds);
     background-repeat: repeat-x;
-    will-change: transform;
 }
 
 .sky-layer.far {
@@ -93,6 +92,31 @@ $brass: #B5A642;
 @keyframes rays-breathe {
     from { opacity: 0.55; }
     to { opacity: 1; }
+}
+
+/* En el móvil el cielo queda quieto. Cada capa de nubes medía el ancho de
+   la pantalla más un mosaico entero (hasta 1700 px) y todo el alto: a 3x de
+   densidad son decenas de MB de GPU por capa, animándose sin parar. Quietas
+   se pintan una vez con el resto de la sección. */
+@media (hover: none), (max-width: 768px) {
+    .sky-layer {
+        width: 100%;
+        animation: none;
+    }
+
+    .sky-layer.far {
+        background-size: 720px 360px;
+    }
+
+    .sky-layer.near {
+        background-size: 1000px 500px;
+        background-position: -180px 62%;
+    }
+
+    .sun-rays {
+        animation: none;
+        opacity: 0.8;
+    }
 }
 
 /* ----- Cartela ----------------------------------------------------------- */
@@ -185,9 +209,6 @@ $brass: #B5A642;
         2px 2px 0 rgba($prophet-gold, 0.6),
         0 4px 10px rgba(0, 0, 0, 0.18);
     letter-spacing: 2px;
-
-    @media (max-width: 600px) {
-    }
 }
 
 .ornament-rule {
@@ -208,9 +229,6 @@ $brass: #B5A642;
         border-bottom: 2px solid $prophet-gold;
         display: inline-block;
         padding-bottom: 0.2rem;
-
-        @media (max-width: 600px) {
-        }
     }
 
     .role,
@@ -240,6 +258,8 @@ $brass: #B5A642;
     position: relative;
     overflow: hidden;
     width: 100%;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
     padding: clamp(0.6rem, 1.6vh, 1rem) 2rem;
     cursor: pointer;
     font-family: var(--font-sub);
@@ -322,7 +342,29 @@ $brass: #B5A642;
 }
 
 @media (max-width: 600px) {
+    .contact-section {
+        padding: calc(var(--header-height) + 1.75rem) 0 2.5rem;
+    }
+
+    /* El filete exterior sobresale 14 px: hueco para él a los lados */
     .columbia-frame {
-        padding: 2rem 1.25rem;
+        width: calc(100% - 2.5rem);
+        max-width: none;
+        padding: 2.25rem 1.15rem 1.75rem;
+    }
+
+    .columbia-title {
+        font-size: clamp(1.9rem, 8.5vw, 2.4rem);
+    }
+
+    .personal-info .name {
+        font-size: clamp(0.95rem, 4.4vw, 1.15rem);
+        letter-spacing: 1px;
+    }
+
+    .vigor-btn {
+        padding: 0.85rem 1rem;
+        min-height: 64px;
+        justify-content: center;
     }
 }

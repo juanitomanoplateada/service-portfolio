@@ -53,12 +53,12 @@ export class Projects {
       spineTextColor: '#ffffffff',
       // El repositorio de GELI es privado (GitLab): sus capturas viven aquí, en public/geli.
       galleryImages: [
-        { src: 'geli/1.png', caption: 'Inicio de sesión con la cuenta de correo institucional de la UPTC' },
-        { src: 'geli/2.png', caption: 'Panel del personal de calidad: monitoreo, permisos de uso y reportes' },
-        { src: 'geli/3.png', caption: 'Monitoreo en tiempo real de las sesiones activas en los laboratorios' },
-        { src: 'geli/4.png', caption: 'Reporte de sesiones de uso, con filtros y exportación a Excel y CSV' },
-        { src: 'geli/5.png', caption: 'Panel del personal autorizado: nueva sesión, sesiones activas e historial' },
-        { src: 'geli/6.png', caption: 'Inicio de una nueva sesión: búsqueda del equipo y su estado de uso' },
+        { src: 'geli/1.webp', caption: 'Inicio de sesión con la cuenta de correo institucional de la UPTC' },
+        { src: 'geli/2.webp', caption: 'Panel del personal de calidad: monitoreo, permisos de uso y reportes' },
+        { src: 'geli/3.webp', caption: 'Monitoreo en tiempo real de las sesiones activas en los laboratorios' },
+        { src: 'geli/4.webp', caption: 'Reporte de sesiones de uso, con filtros y exportación a Excel y CSV' },
+        { src: 'geli/5.webp', caption: 'Panel del personal autorizado: nueva sesión, sesiones activas e historial' },
+        { src: 'geli/6.webp', caption: 'Inicio de una nueva sesión: búsqueda del equipo y su estado de uso' },
       ]
     },
     {

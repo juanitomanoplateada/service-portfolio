@@ -17,21 +17,25 @@
                 <p class="university">Universidad Pedagógica y Tecnológica de Colombia (UPTC)</p>
             </div>
 
+            <!-- Enlaces de verdad y no botones con window.open: en el móvil se
+                 pueden mantener pulsados, copiar o abrir en la app -->
             <div class="button-container">
-                <button class="vigor-btn linkedin" appReveal="up" [revealDelay]="120" (click)="openLinkedIn()">
+                <a class="vigor-btn linkedin" appReveal="up" [revealDelay]="120" [href]="links.linkedin"
+                    target="_blank" rel="noopener">
                     <span class="icon">LINKEDIN</span>
                     <span class="sub-text">RED PROFESIONAL</span>
-                </button>
+                </a>
 
-                <button class="vigor-btn github" appReveal="up" [revealDelay]="240" (click)="openGitHub()">
+                <a class="vigor-btn github" appReveal="up" [revealDelay]="240" [href]="links.github"
+                    target="_blank" rel="noopener">
                     <span class="icon">GITHUB</span>
                     <span class="sub-text">REPOSITORIO DE CÓDIGO</span>
-                </button>
+                </a>
 
-                <button class="vigor-btn email" appReveal="up" [revealDelay]="360" (click)="sendEmail()">
+                <a class="vigor-btn email" appReveal="up" [revealDelay]="360" [href]="links.email">
                     <span class="icon">CORREO</span>
                     <span class="sub-text">CONTACTO DIRECTO</span>
-                </button>
+                </a>
             </div>
         </div>
 

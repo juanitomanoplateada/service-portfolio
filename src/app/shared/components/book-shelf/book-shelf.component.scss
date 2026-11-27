@@ -1,5 +1,14 @@
 /* ===== ESTANTERÍA — biblioteca de Columbia =============================== */
 
+/* Quita lo que el navegador pone a un <button> (velo, lomos, miniaturas) */
+@mixin bare-button {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    text-align: inherit;
+}
+
 @mixin wood($top, $bottom, $size: 420px 210px) {
     background-color: $bottom;
     background-image: var(--tex-wood), linear-gradient(176deg, $top, $bottom);
@@ -19,16 +28,18 @@
     --card-h: 800px;
     --plank: 35px;
 
+    /* En el móvil solo hay cuatro tomos: lomos más anchos para que el
+       título se lea y el dedo acierte */
     @media (max-width: 768px) {
-        --spine-w: 45px;
-        --spine-h: 260px;
-        --plank: 25px;
+        --spine-w: 60px;
+        --spine-h: 270px;
+        --plank: 22px;
     }
 
     @media (max-width: 480px) {
-        --spine-w: 35px;
-        --spine-h: 220px;
-        --plank: 15px;
+        --spine-w: 56px;
+        --spine-h: 250px;
+        --plank: 18px;
     }
 }
 
@@ -70,9 +81,23 @@
     to { opacity: 1; }
 }
 
+/* En el móvil la luz queda fija: una capa de este tamaño animándose sin
+   parar es trabajo continuo de la GPU mientras se lee */
+@media (hover: none), (max-width: 768px) {
+    .lamp-glow {
+        animation: none;
+        opacity: 0.9;
+    }
+}
+
 .backdrop {
+    @include bare-button;
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    cursor: default;
     background: rgba(8, 5, 3, 0.9);
     z-index: 2000;
     animation: fadeIn 0.4s ease;
@@ -192,14 +217,13 @@
     }
 
     @media (max-width: 768px) {
-        height: 280px;
+        height: calc(var(--spine-h) + 24px);
         padding: 0 1rem;
     }
 
     @media (max-width: 480px) {
-        height: 240px;
-        padding: 0 0.5rem;
-        gap: 3px;
+        padding: 0 0.75rem;
+        gap: 5px;
     }
 }
 
@@ -224,6 +248,8 @@
     cursor: pointer;
     z-index: 1;
     perspective: 900px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
 }
 
 .book-spine-wrapper:hover:not(.is-inspected):not(.is-hidden) {
@@ -231,9 +257,13 @@
 }
 
 .book-spine {
+    @include bare-button;
+    cursor: pointer;
     position: relative;
     width: 100%;
     height: 100%;
+    /* Contenedor de consulta: el texto se ajusta al alto del lomo (ver abajo) */
+    container-type: size;
     border-radius: 3px 3px 2px 2px;
     /* Grano de piel sobre el color propio de cada tomo */
     background-image: var(--tex-leather);
@@ -261,15 +291,30 @@
     to { opacity: 1; transform: none; }
 }
 
-/* Al pasar el cursor el tomo se inclina hacia fuera, como al sacarlo */
-.book-spine-wrapper:hover:not(.is-inspected):not(.is-hidden) .book-spine,
-.book-spine-wrapper:focus-visible:not(.is-inspected):not(.is-hidden) .book-spine {
+/* Al pasar el cursor el tomo se inclina hacia fuera, como al sacarlo.
+   Solo con cursor: en táctil el :hover se quedaba pegado tras el toque. */
+@mixin spine-out {
     transform: translateY(-14px) rotateX(-15deg) scale(1.03);
     filter: brightness(1.18);
     box-shadow:
         inset 6px 0 12px rgba(0, 0, 0, 0.35),
         inset -6px 0 12px rgba(0, 0, 0, 0.35),
         0 22px 34px rgba(0, 0, 0, 0.75);
+}
+
+@media (hover: hover) {
+    .book-spine-wrapper:hover:not(.is-inspected):not(.is-hidden) .book-spine {
+        @include spine-out;
+    }
+}
+
+.book-spine:focus-visible {
+    @include spine-out;
+}
+
+/* Al tocarlo en el móvil se ilumina: respuesta inmediata al dedo */
+.book-spine-wrapper:active:not(.is-inspected):not(.is-hidden) .book-spine {
+    filter: brightness(1.15);
 }
 
 /* Nervios dorados del lomo */
@@ -293,10 +338,10 @@
     &.bottom { bottom: 16px; }
 
     @media (max-width: 480px) {
-        height: 7px;
+        height: 9px;
 
-        &.top { top: 10px; }
-        &.bottom { bottom: 10px; }
+        &.top { top: 12px; }
+        &.bottom { bottom: 12px; }
     }
 }
 
@@ -318,27 +363,14 @@
     text-shadow:
         0 1px 0 rgba(0, 0, 0, 0.55),
         0 -1px 0 rgba(255, 255, 255, 0.25);
-
-    @media (max-width: 768px) {
-        font-size: 1.1rem;
-        letter-spacing: 1px;
-    }
-
-    @media (max-width: 480px) {
-        font-size: 0.9rem;
-        letter-spacing: 0.5px;
-    }
 }
 
 .spine-decor {
+    flex: none;
     width: 3px;
     height: 48px;
     opacity: 0.75;
     border-radius: 2px;
-
-    @media (max-width: 768px) {
-        height: 34px;
-    }
 }
 
 .spine-vol {
@@ -346,17 +378,31 @@
     font-size: var(--fs-xs);
     opacity: 0.8;
     letter-spacing: 1px;
+}
 
-    @media (max-width: 480px) {
-        display: none;
-    }
+/* Lomos bajos: en un portátil de 768 px de alto el lomo mide 210 px y el
+   título más el VOL. se salían por arriba. Se mide el propio lomo, no la
+   pantalla (container-type en .book-spine), así vale igual en el móvil */
+@container (max-height: 300px) {
+    .spine-text { height: 78%; gap: 0.75rem; }
+    .spine-decor { display: none; }
+    .spine-title { font-size: 1.05rem; letter-spacing: 1px; }
+}
+
+@container (max-height: 240px) {
+    .spine-vol { display: none; }
+}
+
+@container (max-height: 180px) {
+    .spine-title { font-size: 0.95rem; }
 }
 
 /* ----- Estado de inspección ---------------------------------------------- */
 .book-spine-wrapper.is-hidden {
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.2s;
+    transition: opacity 0.2s, visibility 0s 0.2s;
 }
 
 .book-spine-wrapper.is-inspected {
@@ -374,10 +420,12 @@
 
 /* ----- Libro abierto ----------------------------------------------------- */
 .open-book-view {
+    position: relative;
     width: 100%;
     height: 100%;
     perspective: 2400px;
-    animation: openBook 1.1s var(--ease-out-expo) forwards;
+    /* backwards: el estado final es el natural; al terminar no retiene capa */
+    animation: openBook 1.1s var(--ease-out-expo) backwards;
 }
 
 @keyframes openBook {
@@ -453,9 +501,11 @@
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7), var(--glow-gold);
     }
 
-    @media (max-width: 768px) {
-        top: 10px;
-        right: 10px;
+    @media (max-width: 900px) {
+        top: max(12px, env(safe-area-inset-top));
+        right: 12px;
+        width: 44px;
+        height: 44px;
     }
 }
 
@@ -668,6 +718,9 @@
 }
 
 .gallery-item {
+    @include bare-button;
+    display: block;
+    width: 100%;
     position: relative;
     border: 6px solid #FFFDF6;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
@@ -725,10 +778,16 @@
     transform: rotate(-1deg);
 }
 
-.gallery-item:hover {
-    transform: scale(1.06) rotate(0) !important;
-    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
-    z-index: 5;
+@media (hover: hover) {
+    .gallery-item:hover {
+        transform: scale(1.06) rotate(0) !important;
+        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+        z-index: 5;
+    }
+
+    .gallery-item:hover img {
+        filter: sepia(0.05) contrast(1.05);
+    }
 }
 
 .gallery-item img {
@@ -740,41 +799,111 @@
     transition: filter 0.35s ease;
 }
 
-.gallery-item:hover img {
-    filter: sepia(0.05) contrast(1.05);
-}
-
-/* ----- Adaptación -------------------------------------------------------- */
+/* ----- Adaptación --------------------------------------------------------
+   Por debajo de 900 px el libro ocupa toda la pantalla y las dos páginas
+   van una debajo de otra. La tapa es la que hace scroll; las páginas no
+   tienen scroll propio (dos scrolls anidados se pelean en el táctil). */
 @media (max-width: 900px) {
     .book-spine-wrapper.is-inspected {
-        width: 100vw;
-        height: 100vh;
+        /* inset y no 100vw/100vh: se ajusta a la barra del navegador móvil */
+        inset: 0;
+        transform: none;
+        width: auto;
+        height: auto;
         max-width: none;
         max-height: none;
+    }
+
+    /* Sin giro en 3D a pantalla completa: sube y aparece */
+    .open-book-view {
+        perspective: none;
+        animation: openBookMobile 420ms var(--ease-out-expo) backwards;
     }
 
     .book-cover-open {
         flex-direction: column;
         overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
         padding: 6px;
+        border-radius: 0;
+        box-shadow:
+            inset 0 0 0 2px rgba(212, 175, 55, 0.55),
+            inset 0 0 0 6px rgba(0, 0, 0, 0.4);
     }
 
     .page {
+        flex: none;
         margin-bottom: 5px;
         box-shadow: none;
-        padding: 2rem 1rem;
+        padding: 2rem 1.15rem;
+    }
+
+    .left-page {
+        /* Hueco para el botón de cerrar, que queda fijo arriba a la derecha */
+        padding-top: 3.25rem;
     }
 
     .left-page,
     .right-page {
+        border-radius: 3px;
         background-image: var(--tex-paper);
         background-size: 420px 420px;
         background-blend-mode: multiply;
     }
 
+    .page-content {
+        overflow: visible;
+        animation-delay: 120ms;
+    }
+
     .center-crease {
         display: none;
     }
+
+    .project-subtitle {
+        margin-bottom: 1.25rem;
+    }
+
+    .project-desc {
+        line-height: 1.6;
+        margin-bottom: 1.75rem;
+    }
+
+    .tech-tags {
+        gap: 0.5rem;
+    }
+
+    .action-buttons {
+        flex-wrap: wrap;
+        padding-top: 2rem;
+    }
+
+    .btn-launch,
+    .btn-schematics {
+        flex: 1 1 140px;
+        text-align: center;
+        padding: 14px 18px;
+    }
+
+    .gallery-title {
+        padding-bottom: 0.75rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .gallery-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 0.9rem;
+    }
+
+    .gallery-item {
+        border-width: 4px;
+    }
+}
+
+@keyframes openBookMobile {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
 }
 
 /* ----- Visor de imagen --------------------------------------------------- */
@@ -789,7 +918,20 @@
     animation: fadeIn 0.3s ease;
 }
 
+/* Fondo del visor: tocar fuera de la captura la cierra */
+.viewer-dismiss {
+    @include bare-button;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    cursor: default;
+}
+
 .image-viewer-content {
+    z-index: 1;
     max-width: 90vw;
     max-height: 90vh;
     margin: 0;
@@ -885,9 +1027,23 @@
         text-shadow: var(--glow-gold);
     }
 
+    /* En el móvil, abajo y redondas: a los lados tapaban la captura.
+       También se puede deslizar el dedo (ver onTouchEnd) */
     @media (max-width: 768px) {
-        font-size: 3rem;
-        padding: 10px;
+        top: auto;
+        bottom: max(18px, env(safe-area-inset-bottom));
+        transform: none;
+        width: 52px;
+        height: 52px;
+        padding: 0;
+        font-size: 1.5rem;
+        border-radius: 50%;
+        border: 2px solid rgba(243, 222, 148, 0.45);
+        background: rgba(0, 0, 0, 0.35);
+
+        &:hover {
+            transform: none;
+        }
     }
 }
 
@@ -895,7 +1051,7 @@
     left: 20px;
 
     @media (max-width: 768px) {
-        left: 5px;
+        left: calc(50% - 70px);
     }
 }
 
@@ -903,6 +1059,27 @@
     right: 20px;
 
     @media (max-width: 768px) {
-        right: 5px;
+        right: calc(50% - 70px);
+    }
+}
+
+@media (max-width: 768px) {
+    .image-viewer-content {
+        max-width: 94vw;
+        margin-bottom: 3.5rem;
+        border-width: 4px;
+
+        img {
+            /* Deja sitio al pie de foto y a las flechas de abajo */
+            max-height: calc(var(--screen-h) - 15rem);
+        }
+    }
+
+    .close-viewer-btn {
+        top: max(12px, env(safe-area-inset-top));
+        right: 12px;
+        width: 48px;
+        height: 48px;
+        font-size: 2.2rem;
     }
 }

@@ -10,12 +10,51 @@ const NOT_A_SCREENSHOT = /(^|[\s._-])(icon|logo|favicon|badge)/i;
 /** Una <img> con ancho fijado hasta este valor es un logo o un icono, no una captura. */
 const MAX_ICON_WIDTH = 200;
 
-/** <img ...> de HTML, o ![alt](ruta "título") de Markdown, en orden de aparición. */
-const IMAGE_TAG = /<img\b[^>]*>|!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+["'][^"']*["'])?\s*\)/gi;
+/**
+ * <img ...> de HTML, o ![alt](...) de Markdown, en orden de aparición.
+ * Solo localiza cada imagen; lo de dentro se lee después con parseImage, así
+ * la expresión se queda sencilla (y sin riesgo de retroceso catastrófico).
+ */
+const IMAGE_TAG = /<img\b[^>]*>|!\[[^\]]*\]\([^)]*\)/gi;
+
+interface ReadmeImage {
+    src?: string;
+    alt: string;
+    /** Ancho fijado en la etiqueta; NaN si no lo tiene (Markdown nunca lo tiene). */
+    width: number;
+}
 
 function attr(tag: string, name: string): string | undefined {
-    const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i'));
+    const m = new RegExp(String.raw`\s${name}\s*=\s*(?:"([^"]*)"|'([^']*)')`, 'i').exec(tag);
     return m ? (m[1] ?? m[2]) : undefined;
+}
+
+/**
+ * Lo que puede seguir a la ruta en `![alt](ruta "título")`: nada o un título
+ * entre comillas. La comilla de cierre es opcional porque IMAGE_TAG corta en el
+ * primer «)», y un título puede llevar paréntesis: 'Pantalla (compacta)'.
+ */
+const MD_TITLE = /^(?:["'][^"']*["']?)?$/;
+
+/** `![alt](ruta "título")`: el texto alternativo y la ruta, sin el título ni los <>. */
+function parseMarkdownImage(token: string): ReadmeImage {
+    const close = token.indexOf('](');
+    const alt = token.slice(2, close);
+    const target = token.slice(close + 2, -1).trim();
+    const first = target.split(/\s/, 1)[0];
+    // Con algo que no es un título detrás, GitHub no lo pinta como imagen
+    if (!MD_TITLE.test(target.slice(first.length).trim())) return { alt, width: Number.NaN };
+    const src = first.startsWith('<') ? first.slice(1).replace(/>$/, '') : first;
+    return { src: src || undefined, alt, width: Number.NaN };
+}
+
+function parseImage(token: string): ReadmeImage {
+    if (!token.startsWith('<')) return parseMarkdownImage(token);
+    return {
+        src: attr(token, 'src'),
+        alt: attr(token, 'alt') ?? '',
+        width: Number.parseInt(attr(token, 'width') ?? '', 10),
+    };
 }
 
 /** Ruta relativa dentro del repo, o null si la imagen es externa (insignias, data:, anclas). */
@@ -29,9 +68,16 @@ function toRepoPath(src: string): string | null {
     }
 }
 
+/** Del repo, bajo la carpeta de capturas, con extensión de imagen y sin pinta de icono o logo. */
+function isScreenshot(path: string | null, dir: string, width: number): path is string {
+    if (!path?.startsWith(dir) || !IMAGE_EXT.test(path)) return false;
+    if (NOT_A_SCREENSHOT.test(path.split('/').pop()!)) return false;
+    return Number.isNaN(width) || width > MAX_ICON_WIDTH;
+}
+
 /** 'main-oscuro.png' -> 'Main oscuro', para capturas sin texto alternativo. */
 function captionFromFile(path: string): string {
-    const name = path.split('/').pop()!.replace(IMAGE_EXT, '').replace(/[-_]+/g, ' ').trim();
+    const name = path.split('/').pop()!.replace(IMAGE_EXT, '').replaceAll(/[-_]+/g, ' ').trim();
     return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
@@ -63,24 +109,14 @@ export function buildGallery(markdown: string, source: ProjectSource): GalleryIm
 
 function readmeImages(markdown: string, source: ProjectSource): GalleryImage[] {
     const dir = source.screenshotsDir.replace(/^\.?\//, '');
-    const seen = new Set<string>();
-    const images: GalleryImage[] = [];
+    const images = new Map<string, GalleryImage>();
 
-    for (const m of markdown.matchAll(IMAGE_TAG)) {
-        const isHtml = m[0].startsWith('<');
-        const src = isHtml ? attr(m[0], 'src') : m[2];
-        const alt = (isHtml ? attr(m[0], 'alt') : m[1])?.trim() ?? '';
-        const width = isHtml ? Number.parseInt(attr(m[0], 'width') ?? '', 10) : Number.NaN;
-        if (!src) continue;
+    for (const [token] of markdown.matchAll(IMAGE_TAG)) {
+        const { src, alt, width } = parseImage(token);
+        const path = src ? toRepoPath(src) : null;
+        if (!isScreenshot(path, dir, width) || images.has(path)) continue;
 
-        const path = toRepoPath(src);
-        if (!path || !path.startsWith(dir) || !IMAGE_EXT.test(path)) continue;
-        if (NOT_A_SCREENSHOT.test(path.split('/').pop()!)) continue;
-        if (width <= MAX_ICON_WIDTH) continue;
-        if (seen.has(path)) continue;
-
-        seen.add(path);
-        images.push({ src: rawUrl(source, path), caption: alt || captionFromFile(path) });
+        images.set(path, { src: rawUrl(source, path), caption: alt.trim() || captionFromFile(path) });
     }
-    return images;
+    return [...images.values()];
 }

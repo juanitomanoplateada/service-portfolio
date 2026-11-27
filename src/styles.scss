@@ -3,9 +3,9 @@
    Paleta, texturas vectoriales, movimiento y capas de ambiente.
    ============================================================ */
 
-html {
-    scroll-behavior: smooth;
-}
+/* Sin scroll-behavior: smooth global: al cambiar de sección el router
+   vuelve arriba, y con smooth recorría toda la página animando el scroll
+   mientras entraba la sección nueva. */
 
 :root {
     /* --- Paleta base --- */
@@ -84,11 +84,27 @@ html {
 
     /* Alto real del header fijo: las secciones reservan este espacio */
     --header-height: 85px;
+
+    /* Alto de la pantalla visible. svh y no dvh: no cambia cuando la barra
+       del navegador móvil aparece o se esconde, así que no hay que volver a
+       maquetar a mitad de scroll. vh queda de respaldo. */
+    --screen-h: 100vh;
+}
+
+@supports (height: 100svh) {
+    :root {
+        --screen-h: 100svh;
+    }
 }
 
 @media (max-width: 768px) {
     :root {
-        --header-height: 67px;
+        --header-height: 60px;
+        /* En el móvil las sombras difuminadas grandes son lo más caro de
+           rasterizar al hacer scroll: más cortas, el mismo relieve */
+        --shadow-lg: 0 14px 30px rgba(0, 0, 0, 0.5);
+        --shadow-xl: 0 20px 44px rgba(0, 0, 0, 0.6);
+        --dur-slow: 560ms;
     }
 }
 
@@ -100,37 +116,113 @@ html {
     -webkit-user-select: none;
     -moz-user-select: none;
     -ms-user-select: none;
+    /* Barra de desplazamiento de latón en Firefox (abajo, la de WebKit) */
+    scrollbar-color: var(--gold-deep) rgba(0, 0, 0, 0.18);
+    scrollbar-width: thin;
+}
+
+html {
+    /* Lo que asoma en el rebote del scroll y entre secciones durante la
+       transición: la tinta del header, no un azul suelto */
+    background-color: var(--navy-ink);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
     font-family: var(--font-main);
-    background-color: var(--columbia-blue);
+    background-color: var(--navy-ink);
     color: var(--deep-navy);
-    overflow: hidden;
+    min-height: var(--screen-h);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+}
+
+/* Nada se sale de lado: las nubes, el pozo de luz y las entradas laterales
+   no pueden abrir un scroll horizontal en el móvil. clip, y no hidden, para
+   no convertir el main en otro contenedor de scroll. */
+main {
+    overflow-x: hidden;
+    overflow-x: clip;
+}
+
+/* Bloqueo del scroll de fondo mientras hay una capa encima (menú, libro) */
+html.scroll-locked {
+    overflow: hidden;
 }
 
 /* ------------------------------------------------------------
    Capa de ambiente: grano de película sobre toda la app.
-   Unifica las secciones y les quita el aspecto de CSS plano.
+
+   Solo en escritorio con ratón. Una capa fija a pantalla completa con
+   mix-blend-mode obliga a mezclar toda la pantalla en cada fotograma de
+   scroll o de animación: en un teléfono era la mayor causa de tirones.
+   Las secciones ya llevan su propia textura, así que no se echa en falta.
 
    soft-light y no overlay: sobre los fondos oscuros de Proyectos,
    Tecnologías y Experiencia, overlay aclara y se lleva por delante
-   el contraste; soft-light solo modula. La viñeta tampoco va aquí,
-   cada sección pone la suya y se sumaban.
+   el contraste; soft-light solo modula.
    ------------------------------------------------------------ */
-body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 9000;
-    pointer-events: none;
-    background-image: var(--tex-grain);
-    background-size: 220px 220px;
-    mix-blend-mode: soft-light;
-    opacity: 0.5;
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+    body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 9000;
+        pointer-events: none;
+        background-image: var(--tex-grain);
+        background-size: 220px 220px;
+        mix-blend-mode: soft-light;
+        opacity: 0.5;
+    }
+}
+
+/* ------------------------------------------------------------
+   Transición entre secciones (View Transitions, ver app.config.ts).
+
+   Un corte de película: la sección que sale se sobreexpone y se va; la que
+   entra se asienta. El navegador anima dos fotos de la pantalla en el
+   compositor, sin repintar la página. El header tiene su propio nombre y
+   se queda quieto.
+   ------------------------------------------------------------ */
+::view-transition-old(root),
+::view-transition-new(root) {
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    animation: vt-out 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+    animation: vt-in 460ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+
+@keyframes vt-out {
+    to { opacity: 0; transform: scale(0.985); }
+}
+
+@keyframes vt-in {
+    from { opacity: 0; transform: scale(1.015); }
+}
+
+/* Con ratón y pantalla grande, el viraje a sepia de siempre */
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+    @keyframes vt-out {
+        to { opacity: 0; transform: scale(0.97); filter: sepia(1) brightness(1.5); }
+    }
+}
+
+@media (max-width: 768px) {
+    ::view-transition-old(root) {
+        animation-duration: 180ms;
+    }
+
+    ::view-transition-new(root) {
+        animation-duration: 340ms;
+        animation-delay: 40ms;
+    }
 }
 
 /* ------------------------------------------------------------
@@ -145,14 +237,15 @@ body::after {
     background: var(--orn-divider) no-repeat center / contain;
 }
 
-/* Entrada por scroll: la directiva appReveal conmuta .is-revealed */
+/* Entrada por scroll: la directiva appReveal conmuta .is-revealed.
+   Sin will-change permanente: el navegador ya sube la capa mientras dura
+   la transición, y así no quedan capas reservadas en la GPU. */
 .reveal {
     opacity: 0;
     transition:
         opacity var(--dur-slow) var(--ease-out-expo),
         transform var(--dur-slow) var(--ease-out-expo);
     transition-delay: var(--reveal-delay, 0ms);
-    will-change: opacity, transform;
 }
 
 .reveal--up { transform: translateY(44px); }
@@ -162,10 +255,20 @@ body::after {
 .reveal--zoom { transform: scale(0.9); }
 .reveal--tilt { transform: translateY(36px) rotate(-2.5deg) scale(0.96); }
 
+/* En el móvil todo entra desde abajo y con menos recorrido: las entradas
+   laterales se salían de la pantalla */
+@media (max-width: 768px) {
+    .reveal--up,
+    .reveal--left,
+    .reveal--right,
+    .reveal--tilt { transform: translateY(24px); }
+    .reveal--down { transform: translateY(-24px); }
+    .reveal--zoom { transform: scale(0.96); }
+}
+
 .reveal.is-revealed {
     opacity: 1;
     transform: none;
-    will-change: auto;
 }
 
 /* ------------------------------------------------------------
@@ -199,14 +302,15 @@ body::after {
     background: transparent;
 }
 
-* {
-    scrollbar-color: var(--gold-deep) rgba(0, 0, 0, 0.18);
-    scrollbar-width: thin;
-}
-
 ::selection {
     background: rgba(212, 175, 55, 0.45);
     color: var(--navy-ink);
+}
+
+/* Foco visible con teclado, en latón */
+:focus-visible {
+    outline: 2px solid var(--prophet-gold);
+    outline-offset: 3px;
 }
 
 /* ------------------------------------------------------------
@@ -223,6 +327,12 @@ body::after {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
     }
 
     .reveal {

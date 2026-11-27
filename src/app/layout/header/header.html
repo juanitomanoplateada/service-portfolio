@@ -1,34 +1,47 @@
 <header class="main-header">
     <div class="header-decor top"></div>
     <div class="nav-wrapper">
-        <nav class="nav-container desktop-nav">
-            <a routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}"
-                class="nav-link">Inicio</a>
-            <a routerLink="/projects" routerLinkActive="active-link" class="nav-link">Mis Proyectos</a>
-            <a routerLink="/skills" routerLinkActive="active-link" class="nav-link">Competencias</a>
-            <a routerLink="/experience" routerLinkActive="active-link" class="nav-link">Trayectoria</a>
-            <a routerLink="/contact" routerLinkActive="active-link" class="nav-link">Contacto</a>
+        <!-- Solo en el móvil: quién es, a la izquierda de la hamburguesa -->
+        <a routerLink="/" class="brand" (click)="closeMenu()" aria-label="Edwin Niño, ir al inicio">
+            <span class="brand-mark" aria-hidden="true">EN</span>
+            <span class="brand-text">
+                <span class="brand-name">Edwin Niño</span>
+                <span class="brand-role">Full Stack</span>
+            </span>
+        </a>
+
+        <nav class="nav-container desktop-nav" aria-label="Secciones">
+            @for (link of links; track link.path) {
+            <a [routerLink]="link.path" routerLinkActive="active-link"
+                [routerLinkActiveOptions]="{ exact: link.path === '/' }" class="nav-link">{{ link.label }}</a>
+            }
         </nav>
 
-        <button class="hamburger-btn" [class.open]="isMenuOpen" (click)="toggleMenu()" aria-label="Toggle Menu">
+        <button type="button" class="hamburger-btn" [class.open]="isMenuOpen()" (click)="toggleMenu()"
+            [attr.aria-expanded]="isMenuOpen()" aria-controls="menu-movil"
+            [attr.aria-label]="isMenuOpen() ? 'Cerrar menú' : 'Abrir menú'">
             <span class="bar"></span>
             <span class="bar"></span>
             <span class="bar"></span>
         </button>
-
-        <div class="mobile-menu" [class.open]="isMenuOpen">
-            <nav class="mobile-nav">
-                <a routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}"
-                    (click)="closeMenu()" class="mobile-link">Inicio</a>
-                <a routerLink="/projects" routerLinkActive="active-link" (click)="closeMenu()" class="mobile-link">Mis
-                    Proyectos</a>
-                <a routerLink="/skills" routerLinkActive="active-link" (click)="closeMenu()"
-                    class="mobile-link">Competencias</a>
-                <a routerLink="/experience" routerLinkActive="active-link" (click)="closeMenu()" class="mobile-link">Trayectoria</a>
-                <a routerLink="/contact" routerLinkActive="active-link" (click)="closeMenu()"
-                    class="mobile-link">Contacto</a>
-            </nav>
-        </div>
     </div>
     <div class="header-decor bottom"></div>
 </header>
+
+<!-- Fuera de .main-header: cae por debajo de la barra, que sigue a la vista
+     con la X para cerrarlo, y no entra en la foto fija del header durante
+     la transición entre secciones -->
+<div class="mobile-menu" id="menu-movil" [class.open]="isMenuOpen()">
+    <nav class="mobile-nav" aria-label="Secciones">
+        @for (link of links; track link.path; let i = $index) {
+        <a [routerLink]="link.path" routerLinkActive="active-link"
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }" (click)="closeMenu()" class="mobile-link"
+            [style.--i]="i">
+            <span class="link-num" aria-hidden="true">{{ i + 1 }}</span>
+            <span class="link-label">{{ link.label }}</span>
+        </a>
+        }
+    </nav>
+    <div class="ornament-rule menu-rule" aria-hidden="true"></div>
+    <p class="menu-signature">Edwin Steven Niño Torres</p>
+</div>

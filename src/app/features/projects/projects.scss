@@ -1,18 +1,17 @@
 /* ===== PROYECTOS — el estudio ============================================ */
 
 .projects-section {
-    height: 100vh;
+    /* Al menos una pantalla; si no cabe, crece y hace scroll la página */
+    min-height: var(--screen-h);
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    /* Centrado real: reservar el header fijo arriba */
+    /* Reservar el header fijo arriba */
     padding-top: var(--header-height);
-    box-sizing: border-box;
-    overflow-y: auto;
     position: relative;
-    z-index: auto;
-    transform: none;
+    overflow: hidden;
+    overflow: clip;
 
     /* Pared de madera entablerada, en lugar del patrón plano de antes */
     background-color: #3B281D;
@@ -65,9 +64,15 @@
        contenedor y bastaba cambiar el padding para que título y estante chocaran */
     justify-content: center;
     gap: 2.5rem;
-    padding: 1rem 0 2rem;
-    box-sizing: border-box;
+    padding: 1rem 0 3rem;
     z-index: 2;
+}
+
+.section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
 }
 
 .section-title {
@@ -87,7 +92,7 @@
     background-clip: text;
     color: transparent;
     filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75));
-    animation: title-in 800ms var(--ease-out-expo) both;
+    animation: title-in 800ms var(--ease-out-expo) backwards;
 
     &::after {
         content: "";
@@ -99,10 +104,22 @@
         height: 2px;
         background: linear-gradient(90deg, transparent, var(--prophet-gold), transparent);
     }
+}
 
-    @media (max-width: 768px) {
-        text-align: center;
-        width: 90%;
+.shelf-hint {
+    display: none;
+    font-family: var(--font-main);
+    font-style: italic;
+    font-size: var(--fs-body);
+    color: rgba(253, 245, 230, 0.72);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    animation: title-in 800ms var(--ease-out-expo) 160ms backwards;
+}
+
+/* Solo donde no hay cursor que haga inclinarse a los lomos */
+@media (hover: none) {
+    .shelf-hint {
+        display: block;
     }
 }
 
@@ -112,17 +129,12 @@
 }
 
 @media (max-width: 768px) {
-    .projects-section {
-        height: 100vh;
-        overflow-y: auto;
-        scroll-behavior: smooth;
-        -webkit-overflow-scrolling: touch;
+    .shelf-wrapper {
+        padding: 1.25rem 0 3rem;
+        gap: 1.5rem;
     }
 
-    .shelf-wrapper {
-        padding: 2rem 0;
-        height: auto;
-        justify-content: flex-start;
-        gap: 2rem;
+    .section-title {
+        text-align: center;
     }
 }

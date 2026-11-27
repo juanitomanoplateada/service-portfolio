@@ -4,11 +4,14 @@
     position: fixed;
     top: 0;
     z-index: 500;
-    transition: transform 0.5s ease-in-out;
+    transition: transform 0.38s var(--ease-soft);
 }
 
+/* Escondido: al abrir un libro, o al bajar en el móvil (ver header.ts).
+   24 px de más para que tampoco asome la sombra. */
+:host(.is-tucked),
 :host-context(body.header-hidden) {
-    transform: translateY(-100%);
+    transform: translateY(calc(-100% - 24px));
 }
 
 .main-header {
@@ -25,6 +28,9 @@
         0 6px 20px rgba(0, 0, 0, 0.6);
     padding: 0.5rem 0;
     position: relative;
+    z-index: 2;
+    /* Foto propia en la transición entre secciones: el header no se mueve */
+    view-transition-name: site-header;
 }
 
 .nav-wrapper {
@@ -34,10 +40,6 @@
     max-width: 1200px;
     margin: 0 auto;
     padding: 0.5rem 1rem;
-
-    @media (max-width: 768px) {
-        justify-content: flex-end;
-    }
 }
 
 .nav-container {
@@ -127,36 +129,117 @@
     }
 }
 
+/* Marca, hamburguesa y menú: solo en el móvil */
+.brand,
+.hamburger-btn,
+.mobile-menu {
+    display: none;
+}
+
+/* ===== Móvil ============================================================ */
 @media (max-width: 768px) {
+
+    /* 2 + 2 + 50 + 2 + 2 + 2 (filete inferior) = --header-height (60 px) */
+    .main-header {
+        padding: 0;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            0 4px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .nav-wrapper {
+        justify-content: space-between;
+        height: 50px;
+        padding: 0 0.35rem 0 max(0.85rem, env(safe-area-inset-left));
+    }
+
     .desktop-nav {
         display: none;
     }
 
+    /* ----- Marca ----- */
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        min-width: 0;
+        text-decoration: none;
+    }
+
+    .brand-mark {
+        flex: none;
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-family: var(--font-header);
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        color: var(--gold-light);
+        background: radial-gradient(circle at 35% 30%, #123D6E, var(--navy-ink) 75%);
+        border: 2px solid var(--prophet-gold);
+        box-shadow:
+            0 0 0 2px rgba(0, 0, 0, 0.45),
+            inset 0 1px 2px rgba(255, 255, 255, 0.2);
+        text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8);
+    }
+
+    .brand-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        line-height: 1.1;
+    }
+
+    .brand-name {
+        font-family: var(--font-header);
+        font-size: 1.05rem;
+        color: var(--vintage-cream);
+        white-space: nowrap;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .brand-role {
+        margin-top: 2px;
+        font-family: var(--font-sub);
+        font-weight: 700;
+        font-size: 0.62rem;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        color: var(--prophet-gold);
+    }
+
+    /* ----- Hamburguesa: 44 px de área táctil ----- */
     .hamburger-btn {
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        width: 35px;
-        height: 25px;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        padding: 0;
         background: transparent;
         border: none;
+        border-radius: 6px;
         cursor: pointer;
-        z-index: 1002;
-        padding: 0;
-        margin-right: 1rem;
+        touch-action: manipulation;
     }
 
     .bar {
-        width: 100%;
+        display: block;
+        width: 26px;
         height: 3px;
         background-color: var(--prophet-gold);
         border-radius: 2px;
-        transition: transform 0.3s ease, opacity 0.3s ease;
-        box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+        transition: transform 0.3s var(--ease-out-expo), opacity 0.2s ease;
     }
 
     .hamburger-btn.open .bar:nth-child(1) {
-        transform: translateY(11px) rotate(45deg);
+        transform: translateY(9px) rotate(45deg);
     }
 
     .hamburger-btn.open .bar:nth-child(2) {
@@ -164,76 +247,126 @@
     }
 
     .hamburger-btn.open .bar:nth-child(3) {
-        transform: translateY(-11px) rotate(-45deg);
+        transform: translateY(-9px) rotate(-45deg);
     }
 
+    /* ----- Menú desplegable bajo la barra ----- */
     .mobile-menu {
         position: fixed;
-        top: 0;
+        top: var(--header-height);
+        left: 0;
         right: 0;
-        width: 100%;
-        height: 100vh;
-        background: rgba(0, 33, 71, 0.98);
-        z-index: 1001;
+        bottom: 0;
+        z-index: 1;
         display: flex;
-        align-items: center;
+        flex-direction: column;
         justify-content: center;
-        transform: translateX(100%);
-        transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
-        border-left: 2px solid var(--prophet-gold);
-        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.8);
+        padding: 1.5rem 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background-color: #001A38;
+        background-image:
+            radial-gradient(ellipse 90% 50% at 50% 0%, rgba(124, 185, 232, 0.14), transparent 70%),
+            linear-gradient(180deg, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.45));
+        /* Cerrado: invisible y fuera del orden de tabulación. Solo opacity y
+           transform se animan; visibility cambia al final del cierre */
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition:
+            opacity 0.22s ease,
+            transform 0.32s var(--ease-out-expo),
+            visibility 0s linear 0.32s;
     }
 
     .mobile-menu.open {
-        transform: translateX(0);
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        transition:
+            opacity 0.22s ease,
+            transform 0.32s var(--ease-out-expo),
+            visibility 0s;
     }
 
     .mobile-nav {
         display: flex;
         flex-direction: column;
-        align-items: center;
-        gap: 2rem;
+        width: min(100%, 420px);
+        margin: 0 auto;
     }
 
     .mobile-link {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+        padding: 0.85rem 0.5rem;
+        min-height: 56px;
         font-family: var(--font-header);
-        font-size: 2rem;
+        font-size: clamp(1.45rem, 6.4vw, 1.9rem);
         color: var(--vintage-cream);
         text-decoration: none;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        transition: color 0.3s ease, transform 0.3s ease, text-shadow 0.3s ease;
-        position: relative;
+        border-bottom: 1px solid rgba(212, 175, 55, 0.22);
         text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+        transition: color 0.2s ease, background-color 0.2s ease;
 
-        &:hover,
+        &:first-child {
+            border-top: 1px solid rgba(212, 175, 55, 0.22);
+        }
+
+        &:active {
+            background-color: rgba(212, 175, 55, 0.08);
+        }
+
+        /* En el móvil el activo no es una placa: va en oro con su filete */
         &.active-link {
-            color: var(--prophet-gold);
-            transform: scale(1.1);
-            text-shadow: 0 0 15px var(--prophet-gold);
-        }
+            display: flex;
+            transform: none;
+            border-color: rgba(212, 175, 55, 0.22);
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.16), transparent 70%);
+            box-shadow: inset 3px 0 0 var(--prophet-gold);
+            color: var(--gold-light);
+            text-shadow: 0 0 12px rgba(212, 175, 55, 0.55);
 
-        &::after {
-            content: '';
-            display: block;
-            width: 100%;
-            height: 2px;
-            background: var(--patriot-red);
-            transform: scaleX(0);
-            transition: transform 0.3s ease;
-            margin: 5px auto 0;
+            &::after {
+                content: none;
+            }
         }
+    }
 
-        &:hover::after {
-            transform: scaleX(1);
-        }
+    .link-num {
+        min-width: 1.6rem;
+        font-family: var(--font-sub);
+        font-weight: 700;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        color: var(--prophet-gold);
+        text-shadow: none;
+    }
+
+    /* Los enlaces entran escalonados al abrir */
+    .mobile-menu.open .mobile-link {
+        animation: link-in 0.42s var(--ease-out-expo) backwards;
+        animation-delay: calc(var(--i, 0) * 45ms + 60ms);
+    }
+
+    .menu-rule {
+        margin: 1.75rem auto 0.25rem;
+        width: 200px;
+    }
+
+    .menu-signature {
+        font-family: 'Mrs Saint Delafield', cursive;
+        font-size: 2.2rem;
+        text-align: center;
+        color: var(--gold-light);
+        opacity: 0.85;
     }
 }
 
-@media (min-width: 769px) {
-
-    .hamburger-btn,
-    .mobile-menu {
-        display: none;
+@keyframes link-in {
+    from {
+        opacity: 0;
+        transform: translateX(-16px);
     }
 }
