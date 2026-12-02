@@ -104,15 +104,17 @@ Después ejecuta `npm run sonar`.
 Las fuentes editables viven en `design/`, y lo que se publica, ya convertido, en `public/`:
 
 - **Texturas** (`design/textures/*.svg`): papel, madera, cuero, metal, lino, grano y nubes, generadas con filtros SVG. Un `feTurbulence` se recalcula en cada pintado, por eso se hornean a WebP con `npm run bake:textures`.
-- **Imágenes** (`design/images/`): el retrato y las capturas de GELI. `npm run optimize:images` las reduce al tamaño en que se muestran y las pasa a WebP; también genera el favicon y el icono de inicio de iOS.
+- **Retrato** (`design/images/raaa.png`): `npm run optimize:images` lo reduce al tamaño en que se muestra y lo pasa a WebP; también genera el favicon y el icono de inicio de iOS.
 
 Los dos scripts rasterizan con Chrome sin interfaz. Si no lo encuentran, indica la ruta con la variable `CHROME_PATH`.
+
+Las **capturas de GELI** (`public/geli/`) no pasan por ningún script. El repositorio de GELI es privado, así que no se pueden leer de su README como las de los demás proyectos. Son una selección de las que publica en `public/previews/` para sus manuales, que ya vienen en WebP (1440×900 en escritorio y 824×1572 en el teléfono), y se copian tal cual. Para cambiarlas, se reemplazan los archivos y se actualiza la lista de GELI en `src/app/features/projects/projects.ts`.
 
 ## Estructura del proyecto
 
 ```
 design/
-├── images/                 # Originales del retrato y de las capturas de GELI
+├── images/                 # Original del retrato
 └── textures/               # Texturas fuente en SVG
 public/                     # Lo que se sirve tal cual: texturas, iconos, imágenes
 scripts/

@@ -3,10 +3,9 @@
  * Convierte las imágenes fuente (design/images) a WebP para la web (public).
  *
  * Por qué: el retrato pesaba 430 KB en PNG y además era el favicon, así que
- * se descargaba entero antes de pintar nada; la primera captura de GELI
- * pasaba de 1,3 MB. En un teléfono con datos móviles eso es lo que más
- * tarda en llegar. A la resolución que de verdad se muestran, en WebP,
- * bajan a una fracción.
+ * se descargaba entero antes de pintar nada. En un teléfono con datos
+ * móviles eso es lo que más tarda en llegar. A la resolución que de verdad
+ * se muestra, en WebP, baja a una fracción.
  *
  * Tras cambiar o añadir una imagen en design/images:
  *     npm run optimize:images
@@ -39,14 +38,8 @@ const SPECS = [
     // Favicon e icono de inicio en iOS: el PNG de 1000 px no hace falta para 32 px
     { src: 'raaa.png', out: 'icon-96.png', box: 96, type: 'image/png' },
     { src: 'raaa.png', out: 'apple-touch-icon.png', box: 180, type: 'image/png', matte: '#800000', pad: 0.12 },
-    // Capturas de GELI: miniaturas de ~250 px y visor al 90 % de la pantalla
-    ...[1, 2, 3, 4, 5, 6].map((n) => ({
-        src: `geli/${n}.png`,
-        out: `geli/${n}.webp`,
-        max: 1600,
-        type: 'image/webp',
-        q: 0.82,
-    })),
+    // Las capturas de GELI no pasan por aquí: se copian de public/previews del
+    // repo de GELI, que ya las publica en WebP al tamaño justo.
 ];
 
 function findChrome() {

@@ -52,13 +52,22 @@ export class Projects {
       spineColor: '#af960bff',
       spineTextColor: '#ffffffff',
       // El repositorio de GELI es privado (GitLab): sus capturas viven aquí, en public/geli.
+      // Son una selección de public/previews del repo de GELI (las de sus manuales),
+      // copiadas tal cual: ya vienen en WebP a 1440x900, y a 824x1572 las del teléfono.
       galleryImages: [
-        { src: 'geli/1.webp', caption: 'Inicio de sesión con la cuenta de correo institucional de la UPTC' },
-        { src: 'geli/2.webp', caption: 'Panel del personal de calidad: monitoreo, permisos de uso y reportes' },
-        { src: 'geli/3.webp', caption: 'Monitoreo en tiempo real de las sesiones activas en los laboratorios' },
-        { src: 'geli/4.webp', caption: 'Reporte de sesiones de uso, con filtros y exportación a Excel y CSV' },
-        { src: 'geli/5.webp', caption: 'Panel del personal autorizado: nueva sesión, sesiones activas e historial' },
-        { src: 'geli/6.webp', caption: 'Inicio de una nueva sesión: búsqueda del equipo y su estado de uso' },
+        { src: 'geli/portada.webp', caption: 'Portada de GELI: se entra con la cuenta de correo institucional de la UPTC' },
+        { src: 'geli/login.webp', caption: 'Inicio de sesión institucional de la UPTC, integrado con Keycloak' },
+        { src: 'geli/inicio-calidad.webp', caption: 'Inicio del personal de calidad: sesiones en curso, equipos entregados no aptos o fuera de servicio y las sesiones abiertas desde hace más tiempo' },
+        { src: 'geli/monitoreo-sesiones.webp', caption: 'Monitoreo en vivo de las sesiones en curso; las que llevan más de 24 horas abiertas aparecen primero y en ámbar' },
+        { src: 'geli/monitoreo-equipos.webp', caption: 'Monitoreo de equipos fuera de servicio, inactivos o dados de baja, con el motivo de cada uno' },
+        { src: 'geli/historial-uso.webp', caption: 'Historial y reporte de uso: filtros por fecha, estado, equipo y laboratorio, y exportación a Excel o CSV' },
+        { src: 'geli/graficas.webp', caption: 'Módulo de gráficas: uso por estado de la sesión, equipo, laboratorio, usuario y horas de mayor uso' },
+        { src: 'geli/permisos.webp', caption: 'Gestión de permisos de uso por laboratorio: los cambios quedan en borrador hasta guardarlos' },
+        { src: 'geli/ficha-equipo.webp', caption: 'Ficha de un equipo: código interno, laboratorio, estado, última calibración y último mantenimiento' },
+        { src: 'geli/inicio-autorizado.webp', caption: 'Inicio del personal autorizado: sus sesiones abiertas, los equipos que usó hace poco y accesos directos' },
+        { src: 'geli/iniciar-sesion.webp', caption: 'Inicio de una nueva sesión: búsqueda entre los equipos autorizados y su disponibilidad' },
+        { src: 'geli/sesiones-activas-movil.webp', caption: 'Sesiones activas en el teléfono, con aviso de las que llevan más de 24 horas abiertas' },
+        { src: 'geli/accesibilidad.webp', caption: 'Panel de accesibilidad: modo de enfoque, tamaño del texto y acceso al manual de usuario' },
       ]
     },
     {
