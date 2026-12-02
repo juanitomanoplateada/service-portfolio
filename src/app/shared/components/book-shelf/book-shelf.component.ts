@@ -2,11 +2,12 @@ import { Component, Input, OnDestroy, OnInit, Renderer2, inject, HostListener, s
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { GalleryImage, ProjectBook } from '../../models/project-book.model';
 import { ProjectGalleryService } from '../../services/project-gallery.service';
+import { LazySrcDirective } from '../../directives/lazy-src.directive';
 
 @Component({
     selector: 'app-book-shelf',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, LazySrcDirective],
     templateUrl: './book-shelf.component.html',
     styleUrl: './book-shelf.component.scss'
 })

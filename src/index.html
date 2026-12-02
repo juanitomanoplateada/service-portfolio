@@ -21,8 +21,20 @@
 
   <link rel="icon" type="image/png" sizes="96x96" href="icon-96.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <!-- El retrato es lo primero que se ve en Inicio: que no espere al JavaScript -->
-  <link rel="preload" as="image" href="raaa.webp" type="image/webp" fetchpriority="high">
+  <!-- El retrato es lo primero que se ve en Inicio: que no espere al JavaScript.
+       Solo si se entra por Inicio: en las demás secciones no se pinta, y con
+       una precarga fija Chrome avisaba de que se descargaba sin usarse. -->
+  <script>
+    if (location.pathname === '/') {
+      const portrait = document.createElement('link');
+      portrait.rel = 'preload';
+      portrait.as = 'image';
+      portrait.type = 'image/webp';
+      portrait.href = 'raaa.webp';
+      portrait.fetchPriority = 'high';
+      document.head.appendChild(portrait);
+    }
+  </script>
   <!-- Capturas y README de los proyectos: CORS para el README, sin CORS para las imágenes -->
   <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
   <link rel="preconnect" href="https://raw.githubusercontent.com">

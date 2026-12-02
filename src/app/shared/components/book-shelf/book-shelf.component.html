@@ -80,7 +80,7 @@
                                     <button type="button" class="gallery-item"
                                         [attr.aria-label]="'Ampliar: ' + img.caption" [title]="img.caption"
                                         (click)="viewImage(idx)">
-                                        <img [src]="img.src" alt="" loading="lazy" decoding="async" width="320" height="180">
+                                        <img [appLazySrc]="img.src" alt="" decoding="async" width="320" height="180">
                                     </button>
                                     }
                                 </div>
