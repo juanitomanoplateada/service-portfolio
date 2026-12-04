@@ -6,10 +6,29 @@
             <div class="panel-corner bl"></div>
             <div class="panel-corner br"></div>
 
-            <div class="image-frame">
-                <img #portrait src="raaa.webp" width="820" height="805" alt="Edwin Steven Niño Torres"
-                    class="profile-img" fetchpriority="high">
-                <div class="frame-decor"></div>
+            <div class="portrait">
+                <div class="image-frame">
+                    <img #portrait src="raaa.webp" width="820" height="805" alt="Edwin Steven Niño Torres"
+                        class="profile-img" fetchpriority="high">
+                    <div class="frame-decor"></div>
+                </div>
+
+                <!-- Cartela de latón bajo el retrato, como en un museo: descarga la
+                     hoja de vida. El PDF se genera desde design/cv con `npm run build:cv` -->
+                <a class="cv-plaque" href="cv/Edwin-Nino-Torres-CV.pdf" download="Edwin-Nino-Torres-CV.pdf"
+                    type="application/pdf">
+                    <span class="plaque-screw" aria-hidden="true"></span>
+                    <span class="plaque-text">
+                        <span class="plaque-title">Hoja de vida</span>
+                        <span class="plaque-action">
+                            Descargar PDF
+                            <svg class="plaque-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M6 20h12" />
+                            </svg>
+                        </span>
+                    </span>
+                    <span class="plaque-screw" aria-hidden="true"></span>
+                </a>
             </div>
             <div class="text-content">
                 <h1 class="section-title">Portafolio de servicios</h1>

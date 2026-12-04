@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <title>Edwin Steven Niño Torres — Hoja de vida</title>
+  <meta name="author" content="Edwin Steven Niño Torres">
+  <meta name="description" content="Hoja de vida de Edwin Steven Niño Torres, Ingeniero de Sistemas y Computación y desarrollador full stack.">
+  <meta name="keywords" content="Desarrollador Full Stack, Java, Spring Boot, Angular, TypeScript, Oracle, SQL, Keycloak, REST">
+
+  <!-- EB Garamond desde node_modules: el PDF sale igual en cualquier equipo -->
+  <link rel="stylesheet" href="../../node_modules/@fontsource/eb-garamond/latin-400.css">
+  <link rel="stylesheet" href="../../node_modules/@fontsource/eb-garamond/latin-400-italic.css">
+  <link rel="stylesheet" href="../../node_modules/@fontsource/eb-garamond/latin-600.css">
+  <link rel="stylesheet" href="../../node_modules/@fontsource/eb-garamond/latin-700.css">
+  <link rel="stylesheet" href="cv.css">
+</head>
+
+<!--
+  Hoja de vida en formato Harvard, pensada para lectores humanos y para
+  sistemas de selección (ATS) y modelos de IA:
+   - Una columna y en orden de lectura: sin tablas, cuadros de texto, iconos
+     ni encabezados o pies de página, que muchos ATS leen mal o descartan.
+   - Títulos de sección estándar (Perfil, Educación, Experiencia, Proyectos,
+     Habilidades) y fechas con el mes escrito completo.
+   - Texto real y seleccionable, sin ligaduras tipográficas (una «fi» unida
+     llega al ATS como un carácter raro) y con los enlaces activos.
+   - Viñetas que empiezan por un verbo de acción y dicen el resultado o la
+     cifra cuando la hay.
+
+  Al cambiar algo aquí:  npm run build:cv
+  (genera public/cv/Edwin-Nino-Torres-CV.pdf)
+-->
+
+<body>
+  <header class="cv-header">
+    <h1>Edwin Steven Niño Torres</h1>
+    <p class="headline">Ingeniero de Sistemas y Computación | Desarrollador Full Stack</p>
+    <p class="contact">
+      Tunja, Boyacá, Colombia
+      <span class="sep">|</span>
+      <a href="mailto:edwinnino.dev@gmail.com">edwinnino.dev@gmail.com</a>
+      <span class="sep">|</span>
+      <a href="https://www.linkedin.com/in/edwin-steven-ni%C3%B1o-torres-292b01282">linkedin.com/in/edwin-steven-niño-torres-292b01282</a>
+      <br>
+      <a href="https://github.com/juanitomanoplateada">github.com/juanitomanoplateada</a>
+      <span class="sep">|</span>
+      <a href="https://edwinnino-service-portfolio.vercel.app/">edwinnino-service-portfolio.vercel.app</a>
+    </p>
+  </header>
+
+  <section>
+    <h2>Perfil</h2>
+    <p class="summary">
+      Desarrollador full stack con experiencia en sistemas de información universitarios: servicios REST con Java y
+      Spring Boot, interfaces con Angular y TypeScript, y bases de datos Oracle y SQL. Llevé en solitario un sistema
+      de prototipo a producción: datos, backend, frontend, autenticación con Keycloak, integración continua y entrega.
+    </p>
+  </section>
+
+  <section>
+    <h2>Educación</h2>
+    <div class="entry">
+      <div class="row">
+        <strong>Universidad Pedagógica y Tecnológica de Colombia (UPTC)</strong>
+        <span>Tunja, Boyacá</span>
+      </div>
+      <div class="row">
+        <em>Ingeniero de Sistemas y Computación</em>
+        <span>Octubre 2026</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Experiencia</h2>
+
+    <div class="entry">
+      <div class="row">
+        <strong>Universidad Pedagógica y Tecnológica de Colombia (UPTC)</strong>
+        <span>Tunja, Boyacá</span>
+      </div>
+      <div class="row">
+        <em>Desarrollador Full Stack · Contrato temporal</em>
+        <span>Enero 2026 – Actualidad</span>
+      </div>
+      <ul>
+        <li>Desarrollo y mantengo servicios REST en Java y Spring Boot para los sistemas de información de la
+          universidad, con validación de entrada, manejo centralizado de errores y endpoints documentados.</li>
+        <li>Construyo interfaces en Angular, modelo bases de datos corporativas con SQL e integro plataformas
+          institucionales siguiendo los lineamientos técnicos de la DTIC.</li>
+        <li>Reduzco deuda técnica con análisis estático en SonarQube y hago mantenimiento correctivo y evolutivo
+          de servicios en operación.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="row">
+        <strong>INCITEMA – Universidad Pedagógica y Tecnológica de Colombia</strong>
+        <span>Tunja, Boyacá</span>
+      </div>
+      <div class="row">
+        <em>Practicante · Desarrollo del sistema GELI · Contrato de formación</em>
+        <span>Marzo 2026 – Septiembre 2026</span>
+      </div>
+      <ul>
+        <li>Llevé en solitario GELI, el gestor de equipos de laboratorio de un instituto acreditado en
+          ISO/IEC 17025:2017, de prototipo académico a solución entregada, documentada y con usuarios capacitados.</li>
+        <li>Rediseñé el esquema Oracle y lo migré de 21c XE a la instancia 12c institucional: 50 tablas,
+          110 llaves foráneas, 56 índices y 45 disparadores de auditoría, cubiertos por 65 casos de prueba.</li>
+        <li>Reestructuré el backend en Spring Boot y Java 21 (71 endpoints, 15 controladores, OpenAPI) y, con el
+          inventario real de 269 equipos, eliminé cuellos de botella con caché, paginación y consultas concurrentes.</li>
+        <li>Amplié la aplicación en Angular 21 a 51 vistas, 49 con carga diferida, sobre componentes base
+          reutilizables y con accesibilidad WCAG 2.1 nivel AA.</li>
+        <li>Integré la autenticación con el Keycloak de la UPTC (OAuth 2.0 y OpenID Connect con PKCE) y dejé
+          operativa la integración continua en GitLab y Jenkins con SonarQube.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="row">
+        <span><strong>Emisora Comunitaria Lanceros Stereo 94.1 FM</strong> ·
+          <a href="https://www.lancerosfm.com">lancerosfm.com</a></span>
+        <span>Tuta, Boyacá</span>
+      </div>
+      <div class="row">
+        <em>Desarrollador Full Stack · Profesional independiente</em>
+        <span>Enero 2025 – Diciembre 2025</span>
+      </div>
+      <ul>
+        <li>Llevé la señal FM de la emisora a internet con una transmisión en línea permanente (BUTT, Icecast y
+          Zeno Media) que llega a oyentes fuera del área de cobertura, y la mantuve en operación todo el año.</li>
+        <li>Desarrollé en Python y Flask el servicio que publica la canción al aire, sincronizada con el audio.</li>
+        <li>Construí el sitio de la emisora en Angular y TypeScript: reproducción en vivo, metadatos en tiempo
+          real con Server-Sent Events y diseño adaptable a móviles.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Proyectos</h2>
+
+    <div class="entry">
+      <div class="row">
+        <span><strong>RAAADIO</strong> · <em>Automatización de radio para Windows</em></span>
+        <a href="https://github.com/juanitomanoplateada/raaadio">github.com/juanitomanoplateada/raaadio</a>
+      </div>
+      <ul>
+        <li>C++17, JUCE 8 y SQLite: AutoDJ, tandas de publicidad, transmisión a Icecast y registro de emisión,
+          sin internet.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="row">
+        <span><strong>ytaPDF</strong> · <em>Editor de PDF en el navegador</em></span>
+        <a href="https://ytapdf.vercel.app/">ytapdf.vercel.app</a>
+      </div>
+      <ul>
+        <li>Svelte 5, TypeScript, PDF.js y Tesseract.js: une, firma, censura y edita PDF sin servidor; los
+          documentos no salen del equipo.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Habilidades</h2>
+    <ul class="skills">
+      <li><strong>Lenguajes:</strong> Java, TypeScript, JavaScript, Python, C++, SQL, HTML, CSS y SCSS.</li>
+      <li><strong>Frameworks:</strong> Spring Boot, Angular, Flask, Svelte; API REST, OpenAPI, Server-Sent Events,
+        PWA, accesibilidad WCAG 2.1.</li>
+      <li><strong>Bases de datos:</strong> Oracle, SQL, MongoDB, SQLite.</li>
+      <li><strong>Seguridad y DevOps:</strong> Keycloak, OAuth 2.0, OpenID Connect, Git, GitLab, Jenkins, Docker,
+        SonarQube.</li>
+      <li><strong>Idiomas:</strong> Español (nativo), Inglés (B1).</li>
+    </ul>
+  </section>
+</body>
+
+</html>

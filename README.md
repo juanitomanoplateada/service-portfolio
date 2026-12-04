@@ -10,7 +10,7 @@ Portafolio de **Edwin Steven Niño Torres**, Ingeniero de Sistemas y Computació
 
 ## Secciones
 
-- **Inicio**: presentación con retrato enmarcado y firma. El retrato tiene la «distorsión de Ramirez»: cada pocos segundos parpadea con filtros y deformaciones al azar.
+- **Inicio**: presentación con retrato enmarcado, firma y un botón para descargar la hoja de vida en PDF. El retrato tiene la «distorsión de Ramirez»: cada pocos segundos parpadea con filtros y deformaciones al azar.
 - **Mis Proyectos**: una estantería con un tomo por proyecto. Cada libro abierto trae un resumen, las tecnologías, los enlaces al sitio y al repositorio, y una galería de capturas con visor; en el móvil se pasa de captura deslizando el dedo. La galería se lee del README de cada repositorio en GitHub, con sus imágenes, en su orden y con su texto alternativo. Si GitHub no responde, o el repositorio es privado (GELI), se usa la galería que viene en el código.
 - **Competencias**: una vitrina de frascos, uno por tecnología, agrupados por categoría.
 - **Trayectoria**: una línea de tiempo con cada puesto. El detalle se despliega, y la duración se calcula a partir de las fechas, así que «actualidad» nunca queda desfasada.
@@ -68,6 +68,7 @@ npm install
 | `npm run sonar:scan` | Solo el análisis de SonarQube, con la cobertura ya generada |
 | `npm run bake:textures` | Hornea las texturas de `design/textures/*.svg` a WebP en `public/textures/` |
 | `npm run optimize:images` | Convierte las imágenes de `design/images/` a WebP en `public/` |
+| `npm run build:cv` | Genera el PDF de la hoja de vida desde `design/cv/` en `public/cv/` |
 
 ### Probarlo en el teléfono
 
@@ -99,6 +100,19 @@ sonar.javascript.lcov.reportPaths=coverage/service-portfolio/lcov.info
 
 Después ejecuta `npm run sonar`.
 
+## Hoja de vida
+
+El botón de Inicio descarga `public/cv/Edwin-Nino-Torres-CV.pdf`. Ese PDF no se edita a mano: se genera desde `design/cv/cv.html` y `cv.css` con `npm run build:cv`, que lo imprime con Chrome sin interfaz.
+
+Sigue el formato Harvard (una página carta, una columna, serif, secciones Perfil, Educación, Experiencia, Proyectos y Habilidades) y está pensado para que lo lean bien tanto personas como sistemas de selección (ATS) y modelos de IA:
+
+- Texto real y seleccionable, en orden de lectura, sin tablas, columnas, iconos ni encabezados o pies de página.
+- Sin ligaduras tipográficas ni palabras partidas con guion, que hacen que una palabra clave deje de coincidir.
+- PDF etiquetado, con la fuente (EB Garamond) incrustada y los enlaces activos.
+- Fechas con el mes completo y viñetas que empiezan por un verbo de acción y dan la cifra cuando la hay.
+
+Para cambiar el contenido, edita `cv.html` (al abrirlo en el navegador se ve la hoja carta tal como saldrá), y luego ejecuta `npm run build:cv`. El script avisa si el CV pasa de una página. La experiencia del CV no se toma automáticamente de la sección Trayectoria: si cambia una, hay que actualizar la otra.
+
 ## Recursos gráficos
 
 Las fuentes editables viven en `design/`, y lo que se publica, ya convertido, en `public/`:
@@ -114,12 +128,15 @@ Las **capturas de GELI** (`public/geli/`) no pasan por ningún script. El reposi
 
 ```
 design/
+├── cv/                     # Hoja de vida en HTML y CSS (fuente del PDF)
 ├── images/                 # Original del retrato
 └── textures/               # Texturas fuente en SVG
-public/                     # Lo que se sirve tal cual: texturas, iconos, imágenes
+public/                     # Lo que se sirve tal cual: texturas, iconos, imágenes y el PDF del CV
 scripts/
 ├── bake-textures.mjs       # SVG -> WebP (texturas)
-└── optimize-images.mjs     # PNG -> WebP (retrato, capturas, iconos)
+├── build-cv.mjs            # HTML -> PDF (hoja de vida)
+├── find-chrome.mjs         # Ruta de Chrome para los tres scripts
+└── optimize-images.mjs     # PNG -> WebP (retrato e iconos)
 src/
 ├── app/
 │   ├── features/           # Secciones: home, projects, skills, experience, contact

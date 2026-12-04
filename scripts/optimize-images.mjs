@@ -14,10 +14,11 @@
  * Ruta de Chrome: variable CHROME_PATH, o las ubicaciones habituales.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { findChrome } from './find-chrome.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const srcDir = join(root, 'design', 'images');
@@ -42,23 +43,6 @@ const SPECS = [
     // repo de GELI, que ya las publica en WebP al tamaño justo.
 ];
 
-function findChrome() {
-    const candidates = [
-        process.env.CHROME_PATH,
-        'C:/Program Files/Google/Chrome/Application/chrome.exe',
-        'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-        'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-        '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-        '/usr/bin/google-chrome',
-        '/usr/bin/chromium',
-        '/usr/bin/chromium-browser',
-    ].filter(Boolean);
-    const found = candidates.find((p) => existsSync(p));
-    if (!found) {
-        throw new Error('No encuentro Chrome. Indica la ruta con CHROME_PATH=/ruta/a/chrome');
-    }
-    return found;
-}
 
 // Cada fuente se incrusta una sola vez aunque salgan varias imágenes de ella
 const sources = [...new Set(SPECS.map((s) => s.src))];

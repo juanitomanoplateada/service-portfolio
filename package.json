@@ -12,7 +12,8 @@
     "sonar": "npm run test:coverage && npm run sonar:scan",
     "sonar:scan": "sonar-scanner-npm",
     "bake:textures": "node scripts/bake-textures.mjs",
-    "optimize:images": "node scripts/optimize-images.mjs"
+    "optimize:images": "node scripts/optimize-images.mjs",
+    "build:cv": "node scripts/build-cv.mjs"
   },
   "prettier": {
     "printWidth": 100,
@@ -48,6 +49,7 @@
     "@angular/cli": "^21.1.4",
     "@angular/compiler-cli": "^21.1.4",
     "@faker-js/faker": "^10.3.0",
+    "@fontsource/eb-garamond": "^5.3.0",
     "@vitest/coverage-v8": "^4.1.12",
     "angular-eslint": "21.2.0",
     "eslint": "^9.39.2",

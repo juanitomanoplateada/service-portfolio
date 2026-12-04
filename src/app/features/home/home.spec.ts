@@ -132,3 +132,19 @@ describe('Home: distorsión del retrato', () => {
         expect(vi.getTimerCount()).toBe(0);
     });
 });
+
+describe('Home: hoja de vida', () => {
+    it('ofrece descargar el PDF con un nombre de archivo claro', () => {
+        vi.stubGlobal('IntersectionObserver', VisibleObserver);
+        const fixture = TestBed.createComponent(Home);
+        fixture.detectChanges();
+
+        const link: HTMLAnchorElement = fixture.nativeElement.querySelector('.portrait a.cv-plaque');
+
+        expect(link.getAttribute('href')).toBe('cv/Edwin-Nino-Torres-CV.pdf');
+        expect(link.getAttribute('download')).toBe('Edwin-Nino-Torres-CV.pdf');
+        expect(link.textContent).toContain('Hoja de vida');
+        expect(link.textContent).toContain('Descargar PDF');
+        vi.unstubAllGlobals();
+    });
+});

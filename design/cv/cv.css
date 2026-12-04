@@ -1,0 +1,161 @@
+/* Hoja de vida, formato Harvard: carta, una columna, serif clásica. */
+
+@page {
+    size: letter;
+    margin: 0.42in 0.55in;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+body {
+    font-family: 'EB Garamond', Garamond, 'Times New Roman', serif;
+    font-size: 10.5pt;
+    line-height: 1.19;
+    color: #111;
+    /* Sin ligaduras: «fi» o «ff» unidas llegan a algunos ATS como un solo
+       carácter desconocido y la palabra deja de coincidir */
+    font-variant-ligatures: none;
+    font-feature-settings: 'liga' 0, 'clig' 0, 'dlig' 0, 'hlig' 0;
+    font-variant-numeric: lining-nums;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* ----- Encabezado --------------------------------------------------------- */
+.cv-header {
+    text-align: center;
+    margin-bottom: 6pt;
+}
+
+h1 {
+    font-size: 20pt;
+    font-weight: 700;
+    letter-spacing: 0.5pt;
+    line-height: 1.1;
+}
+
+.headline {
+    margin-top: 1pt;
+    font-size: 11.5pt;
+    font-weight: 600;
+}
+
+.contact {
+    margin-top: 2pt;
+    font-size: 10pt;
+    line-height: 1.3;
+}
+
+.sep {
+    margin: 0 4pt;
+    color: #555;
+}
+
+/* ----- Secciones ---------------------------------------------------------- */
+section {
+    margin-top: 6pt;
+}
+
+h2 {
+    font-size: 11.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1pt;
+    border-bottom: 0.75pt solid #111;
+    padding-bottom: 1pt;
+    margin-bottom: 4pt;
+}
+
+/* Alineado a la izquierda y sin guiones de corte: justificado abría huecos
+   entre palabras, y una palabra partida («fun-ciona») ya no la reconoce un ATS */
+.summary,
+li {
+    text-align: left;
+    hyphens: manual;
+}
+
+.entry + .entry {
+    margin-top: 4pt;
+}
+
+/* Organización y lugar, cargo y fechas: a izquierda y derecha, pero en el
+   orden del documento (sin tablas), que es el que lee un ATS */
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12pt;
+}
+
+.row > :last-child {
+    flex: none;
+    text-align: right;
+}
+
+strong {
+    font-weight: 700;
+}
+
+em {
+    font-style: italic;
+}
+
+ul {
+    margin-top: 1.5pt;
+    padding-left: 13pt;
+}
+
+li {
+    margin-top: 0.5pt;
+    padding-left: 2pt;
+}
+
+li::marker {
+    font-size: 9pt;
+}
+
+/* Habilidades: líneas de texto sin viñetas */
+.skills {
+    list-style: none;
+    padding-left: 0;
+    margin-top: 0;
+}
+
+.skills li {
+    padding-left: 0;
+    text-align: left;
+}
+
+/* Ninguna entrada se parte entre páginas, si alguna vez pasa de una */
+.entry,
+.skills li {
+    break-inside: avoid;
+}
+
+/* Vista previa al abrir cv.html en el navegador: la hoja carta con sus
+   márgenes, para editar viendo lo mismo que saldrá en el PDF */
+@media screen {
+    html {
+        background: #888;
+    }
+
+    body {
+        width: 8.5in;
+        min-height: 11in;
+        margin: 0 auto;
+        padding: 0.42in 0.55in;
+        background: #fff;
+    }
+}
